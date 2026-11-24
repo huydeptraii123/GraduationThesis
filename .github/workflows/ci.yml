@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Dùng đúng phiên bản Java mà ảnh triển khai dùng (xem backend/Dockerfile),
+      # Dùng đúng phiên bản Java mà ảnh triển khai dùng (xem src/backend/Dockerfile),
       # không dùng bản mới hơn trên máy phát triển: thứ cần bảo đảm là tạo tác
       # thực sự được đem đi chạy.
       - name: Cài JDK 21
@@ -37,7 +37,7 @@ jobs:
         run: docker version
 
       - name: Chạy toàn bộ kiểm thử
-        working-directory: backend
+        working-directory: src/backend
         # Luôn kèm 'clean': biên dịch tăng dần có thể giữ lại lớp cũ và làm kết
         # quả không phản ánh mã nguồn hiện tại.
         run: ./mvnw clean test -B
@@ -48,7 +48,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bao-cao-kiem-thu
-          path: backend/target/surefire-reports/
+          path: src/backend/target/surefire-reports/
           if-no-files-found: warn
 
   frontend:
@@ -62,23 +62,23 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: src/frontend/package-lock.json
 
       # 'npm ci' cố tình khác 'npm install': nó đòi package-lock.json khớp với
       # package.json, nên lệch phiên bản phụ thuộc sẽ hỏng ở đây thay vì âm thầm
       # cài một cây phụ thuộc khác trên máy khác.
       - name: Cài phụ thuộc
-        working-directory: frontend
+        working-directory: src/frontend
         run: npm ci
 
       - name: Soát lỗi tĩnh
-        working-directory: frontend
+        working-directory: src/frontend
         run: npm run lint
 
       # Lệnh dựng chạy kiểm kiểu TypeScript trước rồi mới đóng gói, nên bước này
       # phủ luôn cả lỗi kiểu.
       - name: Dựng bản phát hành
-        working-directory: frontend
+        working-directory: src/frontend
         run: npm run build
 
   images:
@@ -89,5 +89,5 @@ jobs:
 
       # Chỉ dựng ảnh, không chạy. Mục đích là chặn tình trạng tệp mô tả ảnh mục
       # dần theo mã nguồn mà không ai biết cho tới lúc cần triển khai.
-      - name: Dựng ảnh của cả ba dịch vụ
+      - name: Dựng ảnh của máy chủ và giao diện
         run: docker compose build

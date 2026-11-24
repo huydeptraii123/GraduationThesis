@@ -66,26 +66,29 @@ Controller không bao giờ nhận hoặc trả trực tiếp entity JPA; mọi 
 
 ```
 GraduationtThesis/
-├── backend/                # Spring Boot 4.1.1 (Java 21 target, build JDK 23), Maven
-│   └── src/main/java/com/slatcut/cutting/
-│       ├── domain/         # Entity JPA
-│       ├── repository/     # Spring Data JPA repositories
-│       ├── service/        # Business logic (interfaces + impl)
-│       │   └── optimizer/  # Strategy pattern: CuttingStrategy + BestFitDecreasingStrategy
-│       ├── controller/     # REST controllers (DTO in/out only)
-│       ├── dto/
-│       ├── security/       # JWT filter, Spring Security config
-│       ├── mapper/         # MapStruct entity<->DTO
-│       └── config/
-│   └── src/test/java/...   # JUnit5 + Mockito (unit), Testcontainers (integration)
-├── frontend/                # React + TypeScript + Vite
-│   └── src/
-│       ├── features/{auth,users,sales-orders,inventory,bom,cutting-plans,dashboard,data-reset}/
-│       ├── components/      # shared UI (Table, CuttingBarChart svg component,...)
-│       ├── api/              # axios client + generated types
-│       └── app/              # routing, layout
-├── docs/                    # tài liệu thiết kế: use case, ERD, sơ đồ luồng nghiệp vụ (chương 3)
-├── dataset/                 # data thật, đã .gitignore (dùng để test/import cục bộ)
+├── README.md                 # hướng dẫn cài đặt môi trường, chạy, demo, triển khai
+├── src/                      # mã nguồn chương trình
+│   ├── backend/              # Spring Boot 4.1.1 (Java 21 target, build JDK 23), Maven
+│   │   └── src/main/java/com/slatcut/cutting/
+│   │       ├── domain/       # Entity JPA
+│   │       ├── repository/   # Spring Data JPA repositories
+│   │       ├── service/      # Business logic (interfaces + impl)
+│   │       │   └── optimizer/  # Strategy pattern: CuttingStrategy + BestFitDecreasingStrategy
+│   │       ├── controller/   # REST controllers (DTO in/out only)
+│   │       ├── dto/
+│   │       ├── security/     # JWT filter, Spring Security config
+│   │       ├── mapper/       # MapStruct entity<->DTO
+│   │       └── config/
+│   │   └── src/test/java/... # JUnit 6 (Jupiter); tích hợp trên MySQL thật bằng Testcontainers
+│   └── frontend/             # React + TypeScript + Vite
+│       └── src/
+│           ├── features/{auth,users,sales-orders,inventory,bom,cutting-plans,dashboard,data-reset}/
+│           ├── components/   # shared UI (Table, CuttingBarChart svg component,...)
+│           ├── api/          # axios client + generated types
+│           └── app/          # routing, layout
+├── references/               # danh mục tài liệu tham khảo (DOI/URL, BibTeX) + bản PDF được phép phát hành lại
+├── docs/                     # tài liệu thiết kế: use case, ERD, sơ đồ luồng nghiệp vụ (chương 3)
+├── dataset/                  # data thật, đã .gitignore (dùng để test/import cục bộ)
 ├── docker-compose.yml        # mysql + backend + frontend, dùng cho demo bảo vệ
 └── .github/workflows/ci.yml  # build + test backend & frontend
 ```

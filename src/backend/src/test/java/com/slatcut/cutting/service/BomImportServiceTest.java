@@ -47,7 +47,7 @@ class BomImportServiceTest extends AbstractIntegrationTest {
         "slat_count_intercept"
     };
 
-    private static final Path REAL_DATASET = Path.of("..", "dataset", "v_door_slats_norm.xlsx");
+    private static final Path REAL_DATASET = Path.of("..", "..", "dataset", "v_door_slats_norm.xlsx");
 
     @Autowired
     private BomImportService service;

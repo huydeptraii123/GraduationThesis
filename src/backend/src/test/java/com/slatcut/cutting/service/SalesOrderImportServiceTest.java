@@ -55,7 +55,7 @@ class SalesOrderImportServiceTest extends AbstractIntegrationTest {
         "z_chieu_rong_dh"
     };
 
-    private static final Path REAL_DATASET = Path.of("..", "dataset", "v_ztb_ycsx.xlsx");
+    private static final Path REAL_DATASET = Path.of("..", "..", "dataset", "v_ztb_ycsx.xlsx");
 
     @Autowired
     private SalesOrderImportService service;

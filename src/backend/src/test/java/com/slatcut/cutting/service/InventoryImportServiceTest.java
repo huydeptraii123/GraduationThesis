@@ -34,7 +34,7 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
 
     private static final Object[] HEADER = {"material", "material_description", "batch", "unrestricted"};
 
-    private static final Path REAL_DATASET = Path.of("..", "dataset", "v_mchb_batch_stock.xlsx");
+    private static final Path REAL_DATASET = Path.of("..", "..", "dataset", "v_mchb_batch_stock.xlsx");
 
     @Autowired
     private InventoryImportService service;
