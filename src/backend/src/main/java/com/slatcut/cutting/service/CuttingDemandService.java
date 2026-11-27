@@ -42,12 +42,14 @@ public class CuttingDemandService {
             return List.of();
         }
 
+        // Lấy tất cả dòng định mức của các mẫu cửa trong danh sách đơn hàng, gom theo mẫu cửa để tránh truy vấn nhiều lần.
         List<Long> doorProductIds =
                 salesOrders.stream().map(order -> order.getDoorProduct().getId()).distinct().toList();
         Map<Long, List<BomItem>> bomItemsByDoorProductId = bomItemRepository.findByDoorProduct_IdIn(doorProductIds)
                 .stream()
                 .collect(Collectors.groupingBy(bomItem -> bomItem.getDoorProduct().getId()));
 
+        // Xử lý từng đơn hàng, từng dòng định mức của mẫu cửa tương ứng, bỏ qua các dòng không đủ tham số tính nhu cầu cắt.
         List<CuttingDemand> demands = new ArrayList<>();
         for (SalesOrder order : salesOrders) {
             List<BomItem> bomItems =
@@ -60,6 +62,8 @@ public class CuttingDemandService {
                         order.getDoorProduct().getId());
                 continue;
             }
+
+            // Nếu có lý do bỏ qua cả bộ cửa thì không cần xét từng dòng nữa: tính các dòng còn lại sẽ ra nhu cầu cắt không đầy đủ.
             Optional<String> blockReason = blockReason(bomItems);
             if (blockReason.isPresent()) {
                 log.warn(
