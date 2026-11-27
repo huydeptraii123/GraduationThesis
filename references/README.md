@@ -30,11 +30,12 @@ P. C. Gilmore, R. E. Gomory (1961). A Linear Programming Approach to the Cutting
 DOI: [10.1287/opre.9.6.849](https://doi.org/10.1287/opre.9.6.849) · JSTOR: <https://www.jstor.org/stable/167051>  
 Tệp: [gilmore1961.pdf](gilmore1961.pdf) (bản JSTOR, đã tô vàng; trang PDF 1 là bìa JSTOR, trang in 849 = trang PDF 2, trang in 850 = trang PDF 3, trang in 853 = trang PDF 6)
 
-**Dùng ở mục 2.2**: định nghĩa bài toán cắt vật liệu kinh điển; mục tiêu là cực tiểu chi phí, khi mọi thanh cùng giá thì là cực tiểu số thanh.
+**Dùng ở mục 2.2**: định nghĩa bài toán cắt vật liệu kinh điển; mục tiêu là cực tiểu chi phí, khi mọi thanh cùng giá thì là cực tiểu số thanh. Công thức (2.1) là dạng rút gọn của mô hình ở trang 850 khi mọi thanh cùng giá (mọi c_j = 1).
 
 | Trang | Nguyên văn |
 |---|---|
 | 849 | "The cutting-stock problem is the problem of filling an order at minimum cost for specified numbers of lengths of material to be cut from given stock lengths of given cost." |
+| 850 | "By assigning a variable to each of the possible activities that cut ordered lengths ℓ₁, …, ℓₘ from stock lengths L₁, …, L_k, the cutting stock problem can be posed as an integer linear programming problem […] The variables x₁, …, xₙ assigned to activities must satisfy m inequalities: a_i1 x₁ + a_i2 x₂ + … + a_in xₙ ≥ N_i […] The cost function to be minimized is then c₁x₁ + c₂x₂ + … + cₙxₙ" |
 
 **Dùng ở mục 2.3.1**: phương pháp sinh cột không cần liệt kê trước toàn bộ mẫu cắt, cho nghiệm của bài toán đã bỏ ràng buộc số nguyên rồi làm tròn.
 
