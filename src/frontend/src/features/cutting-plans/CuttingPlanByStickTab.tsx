@@ -29,16 +29,10 @@ function StatusChip({ detail }: { detail: CuttingPlanDetailResponse }) {
   if (detail.remainderType === 'RESTOCK') {
     return <Tag color="success">Tái sinh tồn kho ({efficiency}%)</Tag>
   }
-  if (detail.remainderType === 'WASTE') {
-    // "Cao" nói về phần dư, không phải hiệu suất — dùng đúng tỉ lệ phần dư, không phải phần đã dùng.
-    // Tính thẳng từ phần dư chứ không lấy 100 trừ hiệu suất đã làm tròn: ở mốc nửa (57,5% / 42,5%)
-    // phép trừ ra 42 trong khi phần dư làm tròn nửa lên là 43.
-    return <Tag color="warning">Phần dư cao ({percentOfStick(detail.remainderMm, detail)}%)</Tag>
-  }
   return <Tag>Hiệu suất {efficiency}%</Tag>
 }
 
-/** Chỉ hai loại phần dư thuật toán sinh ra; loại 30cm–3m không bao giờ xuất hiện (xem WasteStatsSection). */
+/** Hai loại phần dư; 30cm–3m là vùng cấm nên thuật toán không tạo ra phần dư nào trong khoảng đó. */
 const REMAINDER_LEGEND: LegendEntry[] = [
   { id: 'DISCARDED', label: 'Bỏ (<30cm)', color: REMAINDER_COLOR.DISCARDED },
   { id: 'RESTOCK', label: 'Nhập kho (>3m)', color: REMAINDER_COLOR.RESTOCK },

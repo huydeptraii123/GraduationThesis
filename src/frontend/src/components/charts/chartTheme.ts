@@ -10,7 +10,7 @@
  * Quy ước nghĩa của màu trên toàn ứng dụng:
  * - xanh dương = đủ vật tư, cam = thiếu vật tư;
  * - thang xám = phế (phần dư dưới 30cm bị bỏ, và tỷ lệ phế);
- * - xanh lá = phần dư trên 3m nhập lại kho; cam đất = phần dư 30cm–3m (lãng phí).
+ * - xanh lá = phần dư trên 3m nhập lại kho (phần dư 30cm–3m là vùng cấm, không có màu vì không tồn tại).
  */
 
 import type { RemainderType } from '../CuttingBarDiagram'
@@ -30,28 +30,25 @@ export const SUFFICIENCY_COLOR = {
   short: '#e8672a',
 } as const
 
-/** Ba loại phần dư — một bộ màu cho cả biểu đồ tròn lẫn sơ đồ phôi. */
+/** Hai loại phần dư — một bộ màu cho cả biểu đồ tròn lẫn sơ đồ phôi. */
 export const REMAINDER_COLOR: Record<RemainderType, string> = {
   DISCARDED: '#8c8c8c',
-  WASTE: '#d46b08',
   // Đủ đậm để làm màu chữ trên nền trắng của nhãn "Nhập kho" trong sơ đồ phôi.
   RESTOCK: '#237804',
 }
 
 /** Nền nhạt của vân sọc ở sơ đồ phôi: sọc mang {@link REMAINDER_COLOR}, nền mang màu này. */
 export const REMAINDER_TINT: Record<Exclude<RemainderType, 'DISCARDED'>, string> = {
-  WASTE: '#ffe7ba',
   RESTOCK: '#d9f7be',
 }
 
 /**
- * Tỷ lệ phế mang một màu riêng không trùng nghĩa với màu nào khác trên biểu đồ. Không dùng lại cam
- * của phần dư 30cm–3m như trước (cùng một màu mà ở biểu đồ này là "lãng phí", biểu đồ kia là
- * "phế"), và không dùng xám: đã thử, trên màn thật một chuỗi xám đậm trông như biểu đồ bị tắt màu.
+ * Tỷ lệ phế mang một màu riêng không trùng nghĩa với màu nào khác trên biểu đồ, và không dùng xám:
+ * đã thử, trên màn thật một chuỗi xám đậm trông như biểu đồ bị tắt màu.
  */
-export const WASTE_RATIO_COLOR = '#722ed1'
+export const WASTE_RATIO_COLOR = '#ff8a03'
 /** Chấm từng bộ cửa nhạt hơn đường gộp theo ngày để đường nổi lên trên. */
-export const WASTE_RATIO_POINT_COLOR = '#b37feb'
+export const WASTE_RATIO_POINT_COLOR = '#ddac62'
 
 /** Màu con số chỉ tiêu tốt/xấu (tỷ lệ phế so với mục tiêu) ở ô chỉ số cạnh biểu đồ. */
 export const KPI_TONE = {

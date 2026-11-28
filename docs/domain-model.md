@@ -17,7 +17,7 @@ Mục này xác định danh sách entity nghiệp vụ và quan hệ giữa ch�
 | `InventoryBatch` | Một lô tồn kho: 1 `SlatMaterial` ở 1 độ dài chuẩn, còn bao nhiêu thanh (nguồn: `ton_kho_thanh_nan.csv`) | `doDaiThanhMm`, `soThanh` |
 | `SalesOrder` | 1 bộ cửa cụ thể trong 1 lô sản xuất — đơn vị ưu tiên cắt (nguồn: `don_hang.csv`) | `ycsx`, `zItem` (khóa nghiệp vụ), `salesDocument`, `salesOrderItem` (khóa nghiệp vụ thứ hai, dùng để tra cứu/đối chiếu SAP), `lenhSx` (lệnh sản xuất bộ cửa), `zChieuCaoDh`, `zChieuRongDh`, `reqdDeliveryDate`, `approvedPlan` (phương án cắt đã duyệt đơn này, NULL khi đơn còn chờ) |
 | `CuttingPlan` | Header 1 lần **duyệt** phương án cắt (lần tính không tạo bản ghi nào) | `runAt`, `status`, `totalWasteM`, `totalStockUsedM`, `scopeCutoffDate`, `scopeOrderCount` |
-| `CuttingPlanDetail` | 1 hoặc nhiều phôi tồn kho vật lý **giống nhau** (cùng độ dài, cùng pattern, cùng tập đơn hàng phân bổ) đã dùng trong 1 lần chạy | `patternCode`, `remainderMm`, `remainderType` (DISCARDED/RESTOCK/WASTE), `stickCount`, `cutLevel` (mức ưu tiên PA1–PA4 đã dùng để cắt), `remainingSticksAfter` (số phôi cùng loại và cùng độ dài còn lại sau lần chạy) |
+| `CuttingPlanDetail` | 1 hoặc nhiều phôi tồn kho vật lý **giống nhau** (cùng độ dài, cùng pattern, cùng tập đơn hàng phân bổ) đã dùng trong 1 lần chạy | `patternCode`, `remainderMm`, `remainderType` (DISCARDED/RESTOCK), `stickCount`, `cutLevel` (mức ưu tiên PA1–PA4 đã dùng để cắt), `remainingSticksAfter` (số phôi cùng loại và cùng độ dài còn lại sau lần chạy) |
 | `CuttingPlanDetailItem` | Bảng nối: 1 phôi (`CuttingPlanDetail`) phục vụ 1 `SalesOrder` (1 bộ cửa), có thể nhiều dòng/phôi | `cutLengthMm`, `cutQuantity`, `isOriginalOrder` |
 | `ShortageRecord` | Ghi nhận thiếu vật tư cho 1 `SlatMaterial` của 1 `SalesOrder` trong 1 lần chạy | `missingQuantity`, `missingLengthM` |
 | `CuttingPlanStockSnapshot` | Ảnh chụp tồn kho tại thời điểm bắt đầu 1 lần duyệt, theo từng (`SlatMaterial`, độ dài) | `lengthMm`, `stickCount` |
@@ -381,7 +381,7 @@ Không có `updated_at`: một `CuttingPlan` và toàn bộ bảng con được 
 | source_length_mm | INT | NOT NULL |
 | pattern_code | VARCHAR(100) | NOT NULL |
 | remainder_mm | INT | NOT NULL, DEFAULT 0 |
-| remainder_type | ENUM('DISCARDED','RESTOCK','WASTE') | NOT NULL |
+| remainder_type | ENUM('DISCARDED','RESTOCK') | NOT NULL |
 | stick_count | INT | NOT NULL, DEFAULT 1 |
 | cut_level | ENUM('PA1','PA2','PA3','PA4') | NULL |
 | remaining_sticks_after | INT | NULL |
@@ -392,7 +392,7 @@ Không có `updated_at`: một `CuttingPlan` và toàn bộ bảng con được 
 
 **`remaining_sticks_after` — số phôi cùng loại và cùng độ dài còn lại trong kho sau lần chạy.** Con số này xuất hiện ở cuối mỗi mệnh đề của cột mô tả cách cắt trong báo cáo. Phải lưu lại thay vì đọc `inventory_batch` lúc xuất báo cáo, vì tồn kho thay đổi hằng ngày: đọc lại thì cùng một phương án xuất ra ở hai thời điểm sẽ cho hai con số khác nhau, trong khi báo cáo đã phát hành xuống xưởng thì phải bất biến. Cũng để NULL được, cùng lý do với `cut_level`.
 
-**Giá trị `WASTE` của `remainder_type` chỉ còn ý nghĩa lịch sử.** Thuật toán hiện tại không sinh ra phần dư nằm trong khoảng 30cm–3m nữa: cả bốn mức cắt đều chỉ nhận thanh khi phần dư dưới 30cm hoặc trên 3m, hết cách thì báo thiếu vật tư (xem `docs/requirements-functional.md` Nhóm 3). Enum vẫn giữ đủ ba giá trị để các phương án cắt được lưu trước khi Mức 4 siết điều kiện vẫn đọc và đối chiếu được — bỏ giá trị này đi sẽ làm hỏng dữ liệu lịch sử. Phần dư loại này hiện trên biểu đồ cơ cấu phần dư nếu có, nhưng **không** được cộng vào tử số của tỷ lệ phế: tử số chỉ gồm phần dư "bỏ", đúng cách doanh nghiệp tính; một phiên bản di trú đã tính lại `total_waste_m` của mọi phương án đã lưu theo định nghĩa này.
+**`remainder_type` chỉ có hai giá trị.** Phần dư nằm trong khoảng 30cm–3m là vùng cấm nên không có giá trị nào cho nó: cả bốn mức cắt đều chỉ nhận thanh khi phần dư dưới 30cm hoặc trên 3m, hết cách thì báo thiếu vật tư (xem `docs/requirements-functional.md` Nhóm 3). Nếu thuật toán vì lỗi mà tạo ra một phần dư trong vùng cấm, bước phân loại phần dư dừng hẳn lần chạy với một lỗi thay vì lưu phương án vi phạm. Bản thiết kế đầu có giá trị thứ ba cho vùng này; một phiên bản di trú đã thu cột về hai giá trị, và phiên bản đó tự dừng nếu cơ sở dữ liệu còn dòng mang giá trị cũ, thay vì âm thầm sửa dữ liệu. Tử số của tỷ lệ phế chỉ gồm phần dư "bỏ", đúng cách doanh nghiệp tính; một phiên bản di trú trước đó đã tính lại `total_waste_m` của mọi phương án đã lưu theo định nghĩa này.
 
 **`stick_count`: số phôi giống nhau (cùng độ dài nguồn, cùng pattern) được gộp vào 1 dòng.** Khớp với thực tế tồn kho vận hành theo số lượng thanh (`so_thanh` ở `inventory_batch`), không phải 1 dòng/1 thanh; cột mô tả cách cắt ở `requirements-functional.md` cũng tách riêng "bao nhiêu phôi" với cách chia đoạn trên mỗi phôi. Chỉ gộp khi các phôi đó có **cùng pattern, cùng `cut_level`, và cùng tập `CuttingPlanDetailItem` phân bổ** (ví dụ Mức 2 — cắt bội số: "15 thanh 6m cắt đôi" cùng phục vụ 1 đơn → 1 dòng, `stick_count = 15`); nếu các phôi cùng pattern nhưng phục vụ tập đơn khác nhau (ví dụ Mức 3 — ghép nối, mỗi thanh ghép các đơn khác nhau) thì mỗi phôi vẫn phải là 1 dòng riêng (`stick_count = 1`).
 

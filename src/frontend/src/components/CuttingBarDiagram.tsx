@@ -3,7 +3,7 @@ import { formatMeters } from '../utils/formatMeters'
 import { formatHalfUp } from '../utils/roundHalfUp'
 import { CHART_SURFACE, CHART_TRACK, REMAINDER_COLOR, REMAINDER_TINT } from './charts/chartTheme'
 
-export type RemainderType = 'DISCARDED' | 'WASTE' | 'RESTOCK'
+export type RemainderType = 'DISCARDED' | 'RESTOCK'
 
 export interface CuttingBarPiece {
   key: string
@@ -35,7 +35,6 @@ const TICK_LABEL_GAP = 6
 
 const REMAINDER_LABEL: Record<RemainderType, ((meters: string) => string) | null> = {
   DISCARDED: null,
-  WASTE: (meters) => `⚠ Lãng phí ${meters} m`,
   RESTOCK: (meters) => `⬇ Nhập kho ${meters} m`,
 }
 
@@ -93,7 +92,6 @@ function visibleTickLabels(ticks: string[], width: number): boolean[] {
 export function CuttingBarDiagram({ sourceLengthMm, pieces, remainderMm, remainderType }: CuttingBarDiagramProps) {
   const patternPrefix = useId().replace(/:/g, '')
   const restockPatternId = `${patternPrefix}-restock`
-  const wastePatternId = `${patternPrefix}-waste`
 
   // viewBox luôn rộng đúng bằng khung chứa đo được, nên 1 đơn vị vẽ = 1 pixel: thanh lẫn thang trục
   // cùng trải từ mép trái tới mép phải khung, và cỡ chữ trong charts.css là pixel thật. Trước đây
@@ -128,12 +126,9 @@ export function CuttingBarDiagram({ sourceLengthMm, pieces, remainderMm, remaind
   const remainderX = cursor
   const remainderWidth = width - cursor
 
-  // Cùng bộ màu phần dư với biểu đồ tròn "Cơ cấu phần dư" (chartTheme): phần bỏ tô đặc, hai loại
-  // còn lại tô vân sọc để phân biệt được cả khi in trắng đen.
-  const remainderFill =
-    remainderType === 'DISCARDED'
-      ? REMAINDER_COLOR.DISCARDED
-      : `url(#${remainderType === 'RESTOCK' ? restockPatternId : wastePatternId})`
+  // Cùng bộ màu phần dư với biểu đồ tròn "Cơ cấu phần dư" (chartTheme): phần bỏ tô đặc, phần nhập
+  // kho tô vân sọc để phân biệt được cả khi in trắng đen.
+  const remainderFill = remainderType === 'DISCARDED' ? REMAINDER_COLOR.DISCARDED : `url(#${restockPatternId})`
   const remainderMeters = formatMeters(remainderMm)
   const remainderLabel = REMAINDER_LABEL[remainderType]?.(remainderMeters) ?? null
   // So sánh trực tiếp với độ rộng pill ước lượng (không dùng một ngưỡng cố định rồi co hẹp pill
@@ -162,10 +157,6 @@ export function CuttingBarDiagram({ sourceLengthMm, pieces, remainderMm, remaind
           <pattern id={restockPatternId} width={8} height={8} patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
             <rect width={8} height={8} fill={REMAINDER_TINT.RESTOCK} />
             <line x1={0} y1={0} x2={0} y2={8} stroke={REMAINDER_COLOR.RESTOCK} strokeWidth={3} />
-          </pattern>
-          <pattern id={wastePatternId} width={8} height={8} patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-            <rect width={8} height={8} fill={REMAINDER_TINT.WASTE} />
-            <line x1={0} y1={0} x2={0} y2={8} stroke={REMAINDER_COLOR.WASTE} strokeWidth={3} />
           </pattern>
         </defs>
 

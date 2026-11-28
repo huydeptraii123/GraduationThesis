@@ -2,7 +2,7 @@
 
 export type CuttingPlanStatus = 'COMPLETED' | 'FAILED'
 
-export type RemainderType = 'DISCARDED' | 'WASTE' | 'RESTOCK'
+export type RemainderType = 'DISCARDED' | 'RESTOCK'
 
 /** Mức ưu tiên mà thuật toán đã dùng để cắt phôi này — xem `domain.CutLevel` ở backend. */
 export type CutLevel = 'PA1' | 'PA2' | 'PA3' | 'PA4'

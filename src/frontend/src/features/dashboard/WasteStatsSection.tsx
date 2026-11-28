@@ -46,20 +46,9 @@ interface Props {
 // đã dùng ở tab tổng quan phương án cắt để hai màn hình không nói hai mức khác nhau.
 const TARGET_WASTE_RATIO_PERCENT = 5
 
-/**
- * Ngưỡng "lãng phí" (30cm–3m) cố ý KHÔNG lên biểu đồ tròn.
- *
- * Thuật toán chỉ cắt khi phần dư rơi dưới 30cm hoặc trên 3m, hết mức thì báo thiếu vật tư chứ
- * không hạ chuẩn, nên nó không bao giờ tự sinh ra phần dư nằm giữa — lát này rỗng vĩnh viễn và chỉ
- * làm loãng chú giải. Phần dư loại này vẫn được backend thống kê và sơ đồ phôi (CuttingBarDiagram)
- * vẫn vẽ được, nên nếu một ngày nó phát sinh thật thì vẫn còn đường để lộ ra.
- */
-const HIDDEN_REMAINDER_TYPE: RemainderType = 'WASTE'
-
 /** Mô tả đúng ngưỡng nghiệp vụ để biểu đồ tự giải thích, không cần tra tài liệu. */
 const REMAINDER_HINT: Record<RemainderType, string> = {
   DISCARDED: 'dưới 30cm',
-  WASTE: '30cm–3m',
   RESTOCK: 'trên 3m',
 }
 
@@ -204,13 +193,11 @@ export function WasteStatsSection({ data }: Props) {
 
   const breakdown = useMemo(
     () =>
-      data.remainderBreakdown
-        .filter((row) => row.remainderType !== HIDDEN_REMAINDER_TYPE)
-        .map((row) => ({
-          key: row.remainderType,
-          name: `${REMAINDER_TYPE_LABEL[row.remainderType]} (${REMAINDER_HINT[row.remainderType]})`,
-          value: row.totalM,
-        })),
+      data.remainderBreakdown.map((row) => ({
+        key: row.remainderType,
+        name: `${REMAINDER_TYPE_LABEL[row.remainderType]} (${REMAINDER_HINT[row.remainderType]})`,
+        value: row.totalM,
+      })),
     [data.remainderBreakdown],
   )
   const breakdownTotal = breakdown.reduce((sum, row) => sum + row.value, 0)

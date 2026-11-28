@@ -77,8 +77,8 @@ export function SalesOrderPage() {
 
       {loadError && <Alert type="error" showIcon style={{ marginTop: 16 }} title={loadError} />}
 
-      <Space size={16} style={{ margin: '16px 0' }} wrap>
-        <Card size="small" style={{ width: 220 }}>
+      <Space size={16} style={{ margin: '16px 0'}} wrap>
+        <Card size="small" style={{ width: 220}}>
           <Statistic title="Tổng số đơn hàng" value={totalOrders} groupSeparator="." loading={loading} />
         </Card>
       </Space>

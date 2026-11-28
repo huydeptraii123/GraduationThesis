@@ -1,5 +1,5 @@
 import { PlusOutlined, SearchOutlined, UploadOutlined, WarningOutlined } from '@ant-design/icons'
-import { App, Button, DatePicker, Input, Select, Space, Table, Tag, Tooltip } from 'antd'
+import { App, Button, DatePicker, Input, Select, Space, Table, Tag, Tooltip, ConfigProvider } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useCallback, useMemo, useState } from 'react'
 import { extractErrorMessage } from '../../api/apiError'
@@ -178,7 +178,7 @@ export function SalesOrderTable({
             allowClear
             placeholder="Tìm theo lệnh sản xuất, khách hàng"
             prefix={<SearchOutlined />}
-            style={{ width: 280 }}
+            style={{ width: 280}}
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
           />
@@ -233,7 +233,21 @@ export function SalesOrderTable({
 
       <ListLoadError message={error} onRetry={reload} />
 
-      <Table
+      {/* <ConfigProvider
+      theme={{
+      components: {
+      Pagination: {
+        itemBg: 'rgb(245, 245, 245)',        // nền các nút số chưa chọn
+        itemActiveBg: 'rgb(22, 119, 255)',    // nền nút đang chọn
+        itemActiveColor: 'rgb(255, 255, 255)',// chữ nút đang chọn
+        itemActiveColorHover: 'rgb(255, 255, 255)',
+        colorPrimary: 'rgb(22, 119, 255)',    // viền nút đang chọn
+        itemSize: 36,                         // cỡ nút (mặc định 32)
+      },
+    },
+  }}
+      > */}
+        <Table
         rowKey="id"
         loading={loading}
         dataSource={data.content}
@@ -307,6 +321,7 @@ export function SalesOrderTable({
             : []),
         ]}
       />
+      {/* </ConfigProvider> */}
 
       <SalesOrderFormDrawer
         open={formOpen}
