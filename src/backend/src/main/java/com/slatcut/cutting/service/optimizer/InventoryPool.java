@@ -43,8 +43,8 @@ public class InventoryPool {
      * được đụng tới — để dành cho một đoạn khác khớp hơn ở lần chạy sau.
      *
      * <p>Vì {@link RemainderCategory#RESTOCK} là {@code remainder > 3000} (lớn hơn NGẶT), ngưỡng tra
-     * cứu phải là {@code cutLengthMm + 3000 + 1}: thanh để lại đúng 3000mm vẫn bị phân loại
-     * {@code WASTE} nên không đủ điều kiện.
+     * cứu phải là {@code cutLengthMm + 3000 + 1}: thanh để lại đúng 3000mm vẫn thuộc vùng cấm nên
+     * không đủ điều kiện.
      */
     public Optional<Integer> findRestockFit(SlatMaterial slatMaterial, int cutLengthMm) {
         NavigableMap<Integer, Integer> stock = stockByMaterialId.get(slatMaterial.getId());

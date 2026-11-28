@@ -94,7 +94,7 @@ public class DashboardService {
                 wasteByGroup());
     }
 
-    /** Luôn trả đủ 3 ngưỡng kể cả khi chưa phát sinh — biểu đồ tròn giữ nguyên bộ nhãn/màu giữa các lần tải. */
+    /** Luôn trả đủ 2 loại phần dư kể cả khi chưa phát sinh — biểu đồ tròn giữ nguyên bộ nhãn/màu giữa các lần tải. */
     private List<RemainderBreakdownResponse> remainderBreakdown() {
         List<CuttingPlanDetailRepository.RemainderTotal> rows = cuttingPlanDetailRepository.sumRemainderMmByType();
         List<RemainderBreakdownResponse> breakdown = new ArrayList<>();

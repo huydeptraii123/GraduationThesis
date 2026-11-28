@@ -3,22 +3,14 @@ package com.slatcut.cutting.service.optimizer;
 /**
  * Ngưỡng phân loại phần dư sau cắt, theo yêu cầu nghiệp vụ của doanh nghiệp.
  *
- * <p>Ba mức này không đối xứng về vai trò: {@link #DISCARDED} và {@link #RESTOCK} là kết quả chấp
- * nhận được, còn {@link #WASTE} là thứ phải tránh tạo ra — và thuật toán hiện tại tránh bằng cách
- * không bao giờ cắt một thanh nếu phần dư rơi vào khoảng đó (xem
+ * <p>Chỉ có hai loại phần dư hợp lệ: {@link #DISCARDED} và {@link #RESTOCK}. Phần dư 30cm–3m là
+ * vùng cấm — không đủ ngắn để bỏ qua, không đủ dài để tái sử dụng — nên không có hằng nào cho nó:
+ * thuật toán không bao giờ cắt một thanh nếu phần dư rơi vào khoảng đó (xem
  * {@link InventoryPool#findRestockFit}), thà báo thiếu vật tư.
  */
 public enum RemainderCategory {
     /** < 30cm — chấp nhận bỏ đi, hao tổn nhỏ không đáng kể. */
     DISCARDED,
-    /**
-     * 30cm-3m — không đủ tái sử dụng ngay và không đủ nhỏ để bỏ qua.
-     *
-     * <p>Thuật toán KHÔNG còn sinh ra nhãn này: cả 4 mức cắt đều chỉ nhận thanh cho phần dư &lt; 30cm
-     * hoặc &gt; 3m, hết cách thì báo thiếu vật tư. Nhãn vẫn tồn tại vì các phương án cắt đã lưu từ
-     * trước khi luật này chặt lại còn mang nó, và báo cáo phế liệu vẫn phải đọc được dữ liệu đó.
-     */
-    WASTE,
     /** > 3m — nhập lại kho, chờ ghép với đơn hàng phù hợp sau. */
     RESTOCK;
 
@@ -26,6 +18,10 @@ public enum RemainderCategory {
     public static final int DISCARD_THRESHOLD_MM = 300;
     public static final int RESTOCK_THRESHOLD_MM = 3000;
 
+    /**
+     * Phần dư 30cm–3m (kể cả đúng 300mm và đúng 3000mm) không thuộc loại nào: nếu tới được đây thì
+     * thuật toán đã cắt sai luật, nên dừng hẳn lần chạy thay vì lưu một phương án vi phạm vùng cấm.
+     */
     public static RemainderCategory classify(int remainderMm) {
         if (remainderMm < DISCARD_THRESHOLD_MM) {
             return DISCARDED;
@@ -33,6 +29,7 @@ public enum RemainderCategory {
         if (remainderMm > RESTOCK_THRESHOLD_MM) {
             return RESTOCK;
         }
-        return WASTE;
+        throw new IllegalStateException(
+                "Phần dư " + remainderMm + "mm nằm trong vùng cấm 30cm–3m — thuật toán không được tạo ra phần dư này");
     }
 }
