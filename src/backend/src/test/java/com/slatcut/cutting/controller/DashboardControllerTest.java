@@ -165,7 +165,6 @@ class DashboardControllerTest extends AbstractIntegrationTest {
         inventoryBatchRepository.save(entity);
     }
 
-    /** 1 đơn 2m cắt từ phôi 2.5m, dư 0.5m thuộc khoảng 30cm-3m, tức "lãng phí" tính vào tỷ lệ phế. */
     /**
      * Thanh 2500mm cắt đoạn 2250mm -> dư 250mm, dưới ngưỡng 30cm nên bị bỏ đi và tính vào phế liệu.
      * Phải dùng phần dư loại BỎ ĐI chứ không phải loại lãng phí: thuật toán không còn sinh ra phần
