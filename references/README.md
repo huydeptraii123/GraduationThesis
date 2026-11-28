@@ -20,13 +20,13 @@ Danh mục tài liệu tham khảo của khóa luận *Giải pháp tối ưu ng
 | [4] | [IEA 2019, Material Efficiency](#4-iea2019material) | Mục 1.1 | [iea2019material.pdf](iea2019material.pdf) |
 | [5] | [Hiệp hội Thép Việt Nam 2025](#5-vsa2025) | Mục 1.1 | trang web |
 | [6] | [Araujo-Machado và cộng sự 2020](#6-machado2020) | Mục 1.1, 2.2 | [machado2020.pdf](machado2020.pdf) |
-| [7] | [Gilmore & Gomory 1961](#7-gilmore1961) | Mục 1.1, 2.2, 2.3.1 | [gilmore1961.pdf](gilmore1961.pdf) |
+| [7] | [Gilmore & Gomory 1961](#7-gilmore1961) | Mục 1.1, 2.2, 2.3.1, 2.3.2 | [gilmore1961.pdf](gilmore1961.pdf) |
 | [8] | [Wäscher, Haußner & Schumann 2007](#8-waescher2007) | Mục 1.1, 2.2 | [waescher2007.pdf](waescher2007.pdf) |
-| [9] | [Senergues và cộng sự 2026](#9-senergues2026) | Mục 1.1, 2.2 | [senergues2026.pdf](senergues2026.pdf) |
-| [10] | [Nguyễn Đình Định và cộng sự 2016](#10-nguyen2016) | Mục 1.1, 2.2 | [nguyen2016.pdf](nguyen2016.pdf) |
+| [9] | [Senergues và cộng sự 2026](#9-senergues2026) | Mục 1.1, 2.1.2, 2.2, 2.3.2, 4.1 | [senergues2026.pdf](senergues2026.pdf) |
+| [10] | [Nguyễn Đình Định và cộng sự 2016](#10-nguyen2016) | Mục 1.1, 2.2, 2.3.1, 2.3.2 | [nguyen2016.pdf](nguyen2016.pdf) |
 | [11] | [Widjaja & Kim 2023](#11-widjaja2023) | Mục 1.1, 2.2 | [widjaja2023.pdf](widjaja2023.pdf) |
-| [12] | [Coelho và cộng sự 2017](#12-coelho2017) | Mục 1.1, 2.1.2, 2.2 | [coelho2017.pdf](coelho2017.pdf) |
-| [13] | [Johnson và cộng sự 1974](#13-johnson1974) | Mục 2.3.2 | [johnson1974.pdf](johnson1974.pdf) |
+| [12] | [Coelho và cộng sự 2017](#12-coelho2017) | Mục 1.1, 2.1.2, 2.2, 4.1 | [coelho2017.pdf](coelho2017.pdf) |
+| [13] | [Johnson và cộng sự 1974](#13-johnson1974) | Mục 2.3.2, 4.3 | [johnson1974.pdf](johnson1974.pdf) |
 | [14] | [RFC 7519 — JSON Web Token](#14-rfc7519) | Mục 2.4 | [RFC7519-JSON-Web-Token.pdf](RFC7519-JSON-Web-Token.pdf) |
 | [15]–[27] | [Tài liệu kỹ thuật chính thức](#tài-liệu-kỹ-thuật-chính-thức) | Bảng 2.2, mục 2.4 | trang web |
 
@@ -150,11 +150,15 @@ V. Senergues, N. Brahimi, A. C. Cherri, F. Klein, O. Péton (2026). Cutting stoc
 DOI: [10.1016/j.ejor.2025.03.014](https://doi.org/10.1016/j.ejor.2025.03.014) (truy cập mở) · HAL: <https://hal.science/hal-05086760v1>
 Tệp: [senergues2026.pdf](senergues2026.pdf) (bản của nhà xuất bản, đã tô vàng; trang in = trang PDF)
 
-**Dùng ở mục 1.1**: số lượng công bố về bài toán cắt vật liệu từ Gilmore và Gomory. **Dùng ở mục 2.2**: phần dư vượt một kích thước được nhập lại kho; kim loại là lĩnh vực ứng dụng chính; chọn ngưỡng phần dư dùng lại được là một sự đánh đổi; nhắc nghiên cứu cắt thanh nhôm làm cửa [6].
+**Dùng ở mục 1.1**: số lượng công bố về bài toán cắt vật liệu từ Gilmore và Gomory; ý nghĩa kinh tế, môi trường; phần dư trung gian đã được nhận diện. **Dùng ở mục 2.1.2**: phần dư không có giá trị ngang nhau, phần dư trung gian, phần dư dài quay lại kho. **Dùng ở mục 2.3.2 và 4.1**: bài toán NP-khó, chỉ bài nhỏ giải tối ưu được. **Dùng ở mục 2.2**: Cherri và cộng sự (không để phần dư trung gian), Gradišar và cộng sự (cực tiểu số đoạn chưa cắt); phần dư vượt một kích thước được nhập lại kho; kim loại là lĩnh vực ứng dụng chính; chọn ngưỡng phần dư dùng lại được là một sự đánh đổi; nhắc nghiên cứu cắt thanh nhôm làm cửa [6].
 
 | Trang | Nguyên văn |
 |---|---|
 | 1 | "Since the seminal paper by Gilmore and Gomory (1961), hundreds of papers have been published on the CSP and its wide range of extensions and applications […]. However, a recent trend has been to consider the possibility of generating usable leftovers during the cutting process. Since a leftover exceeds a certain size, it returns to stock as a retail and can be used to fulfill future orders of items." |
+| 1 | "The emergence of the CSPUL coincided with greater economic and environmental pressures on the industries." |
+| 2 | "the usable leftovers were considered […] as any length greater than a certain threshold (Gradišar et al., 1997)"; "In the same way that the CSP is classified as NP-hard in the strong sense, the CSPUL is also NP-hard in the strong sense" |
+| 5 | "Cherri et al. (2009) defined the objective of CSPUL as having little or no waste, no intermediate waste, and a reduced number of usable leftovers. Larger usable leftovers offer better usability potential." ; "Gradišar et al. (1997) […] attempted to minimize the number of uncut order lengths and then the waste" |
+| 7 | "The CSPUL is NP-hard. Only small-size instances can be solved to optimality in a reasonable amount of time." |
 | 8 | "The authors discussed a trade-off related to the threshold t used to consider usable leftovers. Low values of the threshold t result in large quantities of small usable leftovers, whereas too-high values of t result in large waste." |
 | 9 | "Despite the large variety of materials being processed, it can be seen that metal is the main field of application for CSPUL." |
 | 9 | "In de Araujo-Machado et al. (2020), the aluminum profiles are intermediate components used in the production of doors and windows." |
@@ -164,10 +168,11 @@ Tệp: [senergues2026.pdf](senergues2026.pdf) (bản của nhà xuất bản, đ
 Nguyễn Đình Định, Trịnh Thị Phú, Lê Đình Nghiệp (2016). Ứng dụng mô hình quy hoạch nguyên tuyến tính trong thiết kế phần mềm cắt thép thanh. *Tạp chí Khoa học Trường Đại học Hồng Đức*, số 29, 69–77. Bản PDF trên VJOL: <https://vjol.info.vn/index.php/DHHD/article/download/33410/28400/>  
 Tệp: [nguyen2016.pdf](nguyen2016.pdf) (đã tô vàng; trang in 69 = trang PDF 1)
 
-**Dùng ở mục 1.1 và 2.2**: ứng dụng mô hình quy hoạch nguyên tuyến tính để xây dựng phần mềm cắt thép thanh tại Việt Nam.
+**Dùng ở mục 1.1 và 2.2**: ứng dụng mô hình quy hoạch nguyên tuyến tính để xây dựng phần mềm cắt thép thanh tại Việt Nam; chọn thủ công chỉ được với công trình nhỏ. **Dùng ở mục 2.3.1 và 2.3.2**: độ phức tạp rất lớn, bài toán NP-khó.
 
 | Trang | Nguyên văn |
 |---|---|
+| 69 | "Với những công trình nhỏ có thể thực hiện một cách thủ công để tìm ra phương án cắt tối ưu nhất cho mỗi loại vật liệu. Tuy nhiên với những công trình lớn thì giải quyết vấn đề này là không đơn giản. […] độ phức tạp tính toán của bài toán này là rất lớn, nó thuộc lớp bài toán NP - Hard" |
 | 69 (tóm tắt) | "Bài báo này trình bày một ứng dụng của mô hình quy hoạch nguyên tuyến tính cho bài toán cắt thép thanh trong công trình xây dựng với mục đích giảm hao phí thép trong các công trình xây dựng." |
 
 ### [11] widjaja2023
@@ -189,7 +194,7 @@ K. R. Coelho, A. C. Cherri, E. C. Baptista, C. J. Chiappetta Jabbour, E. M. Sole
 DOI: [10.1016/j.jclepro.2017.08.153](https://doi.org/10.1016/j.jclepro.2017.08.153) · Bản trên kho Đại học UNESP: <https://repositorio.unesp.br/server/api/core/bitstreams/a6459f40-4aff-4ecc-aa52-d65f656ddcc4/content>  
 Tệp: [coelho2017.pdf](coelho2017.pdf) (đã tô vàng; trang in = trang PDF + 544)
 
-**Dùng ở mục 1.1 và 2.1.2**: phần dư dùng hoặc bán được giúp giảm lãng phí nguyên liệu và tăng lợi nhuận. **Dùng ở mục 2.2**: mô hình và hai thủ tục heuristic cho bài toán cắt có phần dư tái sử dụng; giả định đáp ứng đủ nhu cầu.
+**Dùng ở mục 1.1 và 2.1.2**: phần dư dùng hoặc bán được giúp giảm lãng phí nguyên liệu và tăng lợi nhuận. **Dùng ở mục 2.2**: mô hình và hai thủ tục heuristic cho bài toán cắt có phần dư tái sử dụng; giả định đáp ứng đủ nhu cầu. **Dùng ở mục 4.1**: phần dư nhập kho không tính là hao phí (tr. 547).
 
 | Trang | Nguyên văn |
 |---|---|
@@ -202,7 +207,7 @@ D. S. Johnson, A. Demers, J. D. Ullman, M. R. Garey, R. L. Graham (1974). Worst-
 DOI: [10.1137/0203025](https://doi.org/10.1137/0203025) · Bản PDF trên trang lưu trữ bài báo của đồng tác giả R. L. Graham (UC San Diego): [74_04_one_dimensional_packing.pdf](https://mathweb.ucsd.edu/~ronspubs/74_04_one_dimensional_packing.pdf)  
 Tệp: [johnson1974.pdf](johnson1974.pdf) (đã tô vàng; trang in 299 = trang PDF 1)
 
-**Dùng ở mục 2.3.2**: định nghĩa First Fit, Best Fit và cận 17/10·L* + 2.
+**Dùng ở mục 2.3.2**: định nghĩa First Fit, Best Fit và cận 17/10·L* + 2. **Dùng ở mục 4.3**: Mức 1 dựa trên ý tưởng Best Fit.
 
 | Trang | Mở trang | Nguyên văn |
 |---|---|---|
