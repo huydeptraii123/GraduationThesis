@@ -16,7 +16,7 @@ Danh mục tài liệu tham khảo của khóa luận *Giải pháp tối ưu ng
 |---|---|---|---|
 | [1] | [Rüppel 1988, bằng sáng chế US 4,723,588](#1-ruppel1988) | Mục 1.1 | [ruppel1988.pdf](ruppel1988.pdf) |
 | [2] | [Coelho và cộng sự 2017](#2-coelho2017) | Mục 1.1, 2.1.2, 2.2, 4.1 | [coelho2017.pdf](coelho2017.pdf) |
-| [3] | [Senergues và cộng sự 2026](#3-senergues2026) | Mục 1.1, 2.1.2, 2.2, 2.3.2, 4.1 | [senergues2026.pdf](senergues2026.pdf) |
+| [3] | [Senergues và cộng sự 2026](#3-senergues2026) | Mục 1.1, 2.1.2, 2.2, 4.1 | [senergues2026.pdf](senergues2026.pdf) |
 | [4] | [UNEP 2024, Global Resources Outlook](#4-unep2024gro) | Mục 1.1 | [unep2024gro.pdf](unep2024gro.pdf) |
 | [5] | [Cullen & Allwood 2013](#5-cullen2013) | Mục 1.1 | [cullen2013.pdf](cullen2013.pdf) |
 | [6] | [IEA 2019, Material Efficiency](#6-iea2019material) | Mục 1.1 | [iea2019material.pdf](iea2019material.pdf) |
@@ -26,9 +26,10 @@ Danh mục tài liệu tham khảo của khóa luận *Giải pháp tối ưu ng
 | [10] | [Wäscher, Haußner & Schumann 2007](#10-waescher2007) | Mục 1.1, 2.2 | [waescher2007.pdf](waescher2007.pdf) |
 | [11] | [Nguyễn Đình Định và cộng sự 2016](#11-nguyen2016) | Mục 1.1, 2.2, 2.3.1, 2.3.2 | [nguyen2016.pdf](nguyen2016.pdf) |
 | [12] | [Widjaja & Kim 2023](#12-widjaja2023) | Mục 1.1, 2.2 | [widjaja2023.pdf](widjaja2023.pdf) |
-| [13] | [Johnson và cộng sự 1974](#13-johnson1974) | Mục 2.3.2, 4.3 | [johnson1974.pdf](johnson1974.pdf) |
+| [13] | [Johnson và cộng sự 1974](#13-johnson1974) | Mục 2.3.2, 4.3, 5.3.3 | [johnson1974.pdf](johnson1974.pdf) |
 | [14] | [RFC 7519 — JSON Web Token](#14-rfc7519) | Mục 2.4 | [RFC7519-JSON-Web-Token.pdf](RFC7519-JSON-Web-Token.pdf) |
 | [15]–[27] | [Tài liệu kỹ thuật chính thức](#tài-liệu-kỹ-thuật-chính-thức) | Bảng 2.2, mục 2.4 | trang web |
+
 
 
 ---
@@ -66,7 +67,7 @@ V. Senergues, N. Brahimi, A. C. Cherri, F. Klein, O. Péton (2026). Cutting stoc
 DOI: [10.1016/j.ejor.2025.03.014](https://doi.org/10.1016/j.ejor.2025.03.014) (truy cập mở) · HAL: <https://hal.science/hal-05086760v1>
 Tệp: [senergues2026.pdf](senergues2026.pdf) (bản của nhà xuất bản, đã tô vàng; trang in = trang PDF)
 
-**Dùng ở mục 1.1**: số lượng công bố về bài toán cắt vật liệu từ Gilmore và Gomory; ý nghĩa kinh tế, môi trường; phần dư trung gian đã được nhận diện. **Dùng ở mục 2.1.2**: phần dư không có giá trị ngang nhau, phần dư trung gian, phần dư dài quay lại kho. **Dùng ở mục 2.3.2 và 4.1**: bài toán NP-khó, chỉ bài nhỏ giải tối ưu được. **Dùng ở mục 2.2**: Cherri và cộng sự (không để phần dư trung gian), Gradišar và cộng sự (cực tiểu số đoạn chưa cắt); phần dư vượt một kích thước được nhập lại kho; kim loại là lĩnh vực ứng dụng chính; chọn ngưỡng phần dư dùng lại được là một sự đánh đổi; nhắc nghiên cứu cắt thanh nhôm làm cửa [8].
+**Dùng ở mục 1.1**: số lượng công bố về bài toán cắt vật liệu từ Gilmore và Gomory; ý nghĩa kinh tế, môi trường; phần dư trung gian đã được nhận diện. **Dùng ở mục 2.1.2**: phần dư không có giá trị ngang nhau, phần dư trung gian, phần dư dài quay lại kho. **Dùng ở mục 4.1**: bài toán NP-khó, chỉ bài nhỏ giải tối ưu được. **Dùng ở mục 2.2**: Cherri và cộng sự (không để phần dư trung gian), Gradišar và cộng sự (cực tiểu số đoạn chưa cắt); phần dư vượt một kích thước được nhập lại kho; kim loại là lĩnh vực ứng dụng chính; chọn ngưỡng phần dư dùng lại được là một sự đánh đổi; nhắc nghiên cứu cắt thanh nhôm làm cửa [8].
 
 | Trang | Nguyên văn |
 |---|---|
@@ -206,7 +207,7 @@ D. S. Johnson, A. Demers, J. D. Ullman, M. R. Garey, R. L. Graham (1974). Worst-
 DOI: [10.1137/0203025](https://doi.org/10.1137/0203025) · Bản PDF trên trang lưu trữ bài báo của đồng tác giả R. L. Graham (UC San Diego): [74_04_one_dimensional_packing.pdf](https://mathweb.ucsd.edu/~ronspubs/74_04_one_dimensional_packing.pdf)  
 Tệp: [johnson1974.pdf](johnson1974.pdf) (đã tô vàng; trang in 299 = trang PDF 1)
 
-**Dùng ở mục 2.3.2**: định nghĩa First Fit, Best Fit và cận 17/10·L* + 2. **Dùng ở mục 4.3**: Mức 1 dựa trên ý tưởng Best Fit.
+**Dùng ở mục 2.3.2**: định nghĩa First Fit, Best Fit và cận 17/10·L* + 2. **Dùng ở mục 4.3**: Mức 1 dựa trên ý tưởng Best Fit. **Dùng ở mục 5.3.3**: phương pháp cơ sở là Best Fit điều chỉnh theo vùng cấm.
 
 | Trang | Mở trang | Nguyên văn |
 |---|---|---|

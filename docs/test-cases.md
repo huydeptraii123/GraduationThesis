@@ -17,7 +17,7 @@ Kịch bản nào chưa gắn được vào (A) hoặc (B) thì không được 
 
 | Thành phần | Cấu hình |
 |---|---|
-| Cơ sở dữ liệu | MySQL 8.0 (Docker), lược đồ do Flyway dựng từ 17 phiên bản di trú trên lược đồ trống (TC-NFR-07); hai phiên bản cuối chỉ tính lại hai cột tổng của các phương án đã lưu (mẫu số và tử số của tỷ lệ phế), lược đồ trống không có dòng nào để tính lại |
+| Cơ sở dữ liệu | MySQL 8.0 (Docker), lược đồ do Flyway dựng từ 18 phiên bản di trú trên lược đồ trống (TC-NFR-07); hai phiên bản thứ 16, 17 chỉ tính lại hai cột tổng của các phương án đã lưu (mẫu số và tử số của tỷ lệ phế), lược đồ trống không có dòng nào để tính lại; phiên bản cuối thu cột loại phần dư về hai giá trị bỏ đi và nhập lại kho |
 | Máy chủ ứng dụng | Spring Boot; số liệu (B) của lượt đo hiện hành lấy trên bản đóng gói chạy trong vùng chứa Docker (JDK 21, mục 4.12) |
 | Giao diện | React + TypeScript + Ant Design, kiểm bằng trình duyệt thật điều khiển tự động |
 | Kiểm thử tự động | **492 ca, 0 thất bại, 0 lỗi** trên 28 lớp kiểm thử |

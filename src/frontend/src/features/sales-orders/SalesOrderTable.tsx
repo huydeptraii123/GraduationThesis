@@ -1,5 +1,5 @@
 import { PlusOutlined, SearchOutlined, UploadOutlined, WarningOutlined } from '@ant-design/icons'
-import { App, Button, DatePicker, Input, Select, Space, Table, Tag, Tooltip, ConfigProvider } from 'antd'
+import { App, Button, DatePicker, Input, Select, Space, Table, Tag, Tooltip } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useCallback, useMemo, useState } from 'react'
 import { extractErrorMessage } from '../../api/apiError'
@@ -233,7 +233,9 @@ export function SalesOrderTable({
 
       <ListLoadError message={error} onRetry={reload} />
 
-      {/* <ConfigProvider
+      {/* Mẫu đổi giao diện thanh phân trang của riêng bảng này. Muốn dùng: bỏ chú thích cặp ConfigProvider
+          (cả thẻ đóng bên dưới bảng) và thêm ConfigProvider vào dòng import từ 'antd' ở đầu file.
+      <ConfigProvider
       theme={{
       components: {
       Pagination: {
