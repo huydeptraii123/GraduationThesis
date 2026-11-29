@@ -10,7 +10,12 @@ import java.util.List;
  * @param approvedOrderConflicts rỗng trong mọi lượt nhập bình thường — chỉ có phần tử khi dữ liệu
  *     nguồn của một bộ cửa đã cắt xong bị sửa lại, tình huống cần PLANNER quyết định chứ hệ thống
  *     không tự xử lý được
+ * @param skippedRows dòng bị bỏ qua theo lý do ngoài dòng không phải bộ cửa (hiện chỉ có dòng của nhà
+ *     máy khác); rỗng khi không bỏ dòng nào
  */
 public record SalesOrderImportResult(
-        int totalRowsImported, int skippedNonDoorRows, List<ApprovedOrderConflict> approvedOrderConflicts) {
+        int totalRowsImported,
+        int skippedNonDoorRows,
+        List<ApprovedOrderConflict> approvedOrderConflicts,
+        List<ImportSkippedRows> skippedRows) {
 }

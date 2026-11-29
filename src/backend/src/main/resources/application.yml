@@ -19,6 +19,12 @@ spring:
         # Chặn ?size=999999 kéo cả bảng về — mất tác dụng của phân trang và có thể làm sập bộ nhớ.
         max-page-size: 200
 
+slatcut:
+  import:
+    # Nhà máy được lập kế hoạch cắt. File Excel xuất từ SAP có cột "plant" thì dòng của nhà máy
+    # khác bị bỏ qua (và đếm lại trong kết quả nhập); file không có cột này được nhập nguyên.
+    plant: ${IMPORT_PLANT:1111}
+
 jwt:
   secret: ${JWT_SECRET:local-dev-secret-key-please-override-in-real-deployments-0123456789}
   expiration-ms: ${JWT_EXPIRATION_MS:28800000}

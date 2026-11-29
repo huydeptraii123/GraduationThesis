@@ -7,6 +7,7 @@ import com.slatcut.cutting.domain.SlatGroup;
 import com.slatcut.cutting.domain.SlatMaterial;
 import com.slatcut.cutting.dto.BomImportResult;
 import com.slatcut.cutting.dto.ImportRowError;
+import com.slatcut.cutting.dto.ImportSkippedRows;
 import com.slatcut.cutting.repository.BomItemRepository;
 import com.slatcut.cutting.repository.DoorProductRepository;
 import com.slatcut.cutting.repository.SlatMaterialRepository;
@@ -16,6 +17,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,6 +38,10 @@ import org.springframework.web.multipart.MultipartFile;
  * tồn kho (5.2, file là snapshot toàn tập), file BOM này không chắc chắn là bản đầy đủ mọi tổ hợp
  * door+slat đang dùng nên chỉ upsert theo khóa nghiệp vụ, không bao giờ xóa/vô hiệu dòng cũ vắng
  * mặt trong lần import.
+ *
+ * <p>File xuất thô từ SAP có thể chứa định mức của nhiều nhà máy (mỗi nhà máy tự tính hệ số riêng, nên
+ * cùng một tổ hợp mẫu cửa, màu, mã thanh nan lặp lại theo nhà máy): chỉ dòng của nhà máy đang lập kế
+ * hoạch được nhận ({@link ImportPlantFilter}), dòng của nhà máy khác bị bỏ qua và đếm lại.
  */
 @Service
 public class BomImportService {
@@ -57,19 +63,23 @@ public class BomImportService {
     private final BomItemRepository bomItemRepository;
     private final DoorProductRepository doorProductRepository;
     private final SlatMaterialRepository slatMaterialRepository;
+    private final ImportPlantFilter plantFilter;
 
     public BomImportService(
             BomItemRepository bomItemRepository,
             DoorProductRepository doorProductRepository,
-            SlatMaterialRepository slatMaterialRepository) {
+            SlatMaterialRepository slatMaterialRepository,
+            ImportPlantFilter plantFilter) {
         this.bomItemRepository = bomItemRepository;
         this.doorProductRepository = doorProductRepository;
         this.slatMaterialRepository = slatMaterialRepository;
+        this.plantFilter = plantFilter;
     }
 
     @Transactional
     public BomImportResult importFromExcel(MultipartFile file) {
-        List<ParsedRow> rows = parseAndValidate(file);
+        ParseOutcome outcome = parseAndValidate(file);
+        List<ParsedRow> rows = outcome.rows();
 
         Map<DoorProductKey, DoorProduct> doorProductsByKey = upsertDoorProducts(rows);
         Map<Long, SlatMaterial> slatMaterialsByCode = upsertSlatMaterials(rows);
@@ -79,10 +89,10 @@ public class BomImportService {
             upsertBomItem(row, doorProduct, slatMaterial);
         }
 
-        return new BomImportResult(rows.size());
+        return new BomImportResult(rows.size(), ImportSkippedRows.from(outcome.skipped()));
     }
 
-    private List<ParsedRow> parseAndValidate(MultipartFile file) {
+    private ParseOutcome parseAndValidate(MultipartFile file) {
         try (InputStream inputStream = file.getInputStream();
                 Workbook workbook = WorkbookFactory.create(inputStream)) {
             FormulaEvaluator evaluator = workbook.getCreationHelper().createFormulaEvaluator();
@@ -92,10 +102,18 @@ public class BomImportService {
             List<ParsedRow> rows = new ArrayList<>();
             List<ImportRowError> errors = new ArrayList<>();
             Set<RowKey> seenKeys = new HashSet<>();
+            Map<String, Integer> skipped = new LinkedHashMap<>();
+            Integer plantCol = plantFilter.plantColumn(col);
 
             for (int r = 1; r <= sheet.getLastRowNum(); r++) {
                 Row row = sheet.getRow(r);
                 if (row == null || isBlankRow(row)) {
+                    continue;
+                }
+                // Lọc nhà máy TRƯỚC kiểm trùng: cùng tổ hợp ở hai nhà máy là hai bản định mức hợp lệ,
+                // chỉ trùng thật khi lặp lại trong cùng một nhà máy.
+                if (plantCol != null && plantFilter.isOtherPlant(readString(row, plantCol, evaluator))) {
+                    skipped.merge(plantFilter.otherPlantReason(), 1, Integer::sum);
                     continue;
                 }
                 parseRow(row, col, r + 1, evaluator, rows, errors, seenKeys);
@@ -104,7 +122,7 @@ public class BomImportService {
             if (!errors.isEmpty()) {
                 throw new ImportValidationException(errors);
             }
-            return rows;
+            return new ParseOutcome(rows, skipped);
         } catch (ImportValidationException e) {
             throw e;
         } catch (IOException | RuntimeException e) {
@@ -345,6 +363,8 @@ public class BomImportService {
             BigDecimal slatCountSlope,
             BigDecimal slatCountIntercept,
             BigDecimal dinhMucTbMPerBoCua) {}
+
+    private record ParseOutcome(List<ParsedRow> rows, Map<String, Integer> skipped) {}
 
     private record RowKey(Long material, String mauSac, Long slatMaterial) {}
 

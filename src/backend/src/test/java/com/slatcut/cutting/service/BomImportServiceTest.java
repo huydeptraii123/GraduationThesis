@@ -20,6 +20,7 @@ import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
@@ -48,6 +49,10 @@ class BomImportServiceTest extends AbstractIntegrationTest {
     };
 
     private static final Path REAL_DATASET = Path.of("..", "..", "dataset", "v_door_slats_norm.xlsx");
+
+    /** Bản xuất thô nhiều nhà máy (17/11) — mỗi nhà máy một bản định mức cho cùng tổ hợp. */
+    private static final Path RAW_MULTI_PLANT_DATASET =
+            Path.of("..", "..", "dataset", "new data 17-11", "v_door_slats_norm.xlsx");
 
     @Autowired
     private BomImportService service;
@@ -253,5 +258,62 @@ class BomImportServiceTest extends AbstractIntegrationTest {
         BomImportResult result = service.importFromExcel(file);
 
         assertThat(result.totalRowsImported()).isGreaterThan(0);
+    }
+
+    /** Thêm cột nhà máy vào cuối một dòng (tiêu đề hoặc dữ liệu). */
+    private static Object[] withPlant(Object[] row, Object plant) {
+        Object[] out = Arrays.copyOf(row, row.length + 1);
+        out[row.length] = plant;
+        return out;
+    }
+
+    @Test
+    void importFromExcel_skipsRowsOfOtherPlantsBeforeCheckingDuplicates() {
+        // Cùng tổ hợp ở hai nhà máy là hai bản định mức hợp lệ (mỗi nhà máy tự tính hệ số), không phải trùng.
+        Object[] ownPlant = withPlant(mainSlatRow(21000067L, "#8", 21003874L), 1111);
+        Object[] otherPlant = withPlant(mainSlatRow(21000067L, "#8", 21003874L), "1101");
+        otherPlant[9] = 0.0999;
+
+        BomImportResult result = service.importFromExcel(excel(withPlant(HEADER, "plant"), otherPlant, ownPlant));
+
+        assertThat(result.totalRowsImported()).isEqualTo(1);
+        assertThat(result.skippedRows())
+                .singleElement()
+                .satisfies(skip -> {
+                    assertThat(skip.reason()).contains("nhà máy khác").contains("1111");
+                    assertThat(skip.count()).isEqualTo(1);
+                });
+        DoorProduct door = doorProductRepository.findByMaterialAndMauSac(21000067L, "#8").orElseThrow();
+        SlatMaterial slat = slatMaterialRepository.findBySlatMaterial(21003874L).orElseThrow();
+        assertThat(bomItemRepository
+                        .findByDoorProduct_IdAndSlatMaterial_Id(door.getId(), slat.getId())
+                        .orElseThrow()
+                        .getSlatCountSlope())
+                .isEqualByComparingTo("0.0163");
+    }
+
+    @Test
+    void importFromExcel_stillRejectsDuplicateComboWithinTheSamePlant() {
+        assertThat(errorsOf(excel(
+                        withPlant(HEADER, "plant"),
+                        withPlant(mainSlatRow(21000068L, "#9", 21003875L), 1111),
+                        withPlant(mainSlatRow(21000068L, "#9", 21003875L), 1111))))
+                .singleElement()
+                .satisfies(error -> assertThat(error.message()).contains("Trùng tổ hợp"));
+    }
+
+    @Test
+    void importFromExcel_importsTheRawMultiPlantBomFile() throws IOException {
+        Assumptions.assumeTrue(Files.exists(RAW_MULTI_PLANT_DATASET), "Không có file định mức nhiều nhà máy trên máy này");
+
+        BomImportResult result = service.importFromExcel(new MockMultipartFile(
+                "file",
+                RAW_MULTI_PLANT_DATASET.getFileName().toString(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                Files.readAllBytes(RAW_MULTI_PLANT_DATASET)));
+
+        assertThat(result.totalRowsImported()).isPositive();
+        assertThat(result.skippedRows()).singleElement().satisfies(skip -> assertThat(skip.count())
+                .isPositive());
     }
 }

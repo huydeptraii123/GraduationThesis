@@ -25,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -56,6 +57,10 @@ class SalesOrderImportServiceTest extends AbstractIntegrationTest {
     };
 
     private static final Path REAL_DATASET = Path.of("..", "..", "dataset", "v_ztb_ycsx.xlsx");
+
+    /** Bản xuất thô nhiều nhà máy (17/11). */
+    private static final Path RAW_MULTI_PLANT_DATASET =
+            Path.of("..", "..", "dataset", "new data 17-11", "v_ztb_ycsx.xlsx");
 
     @Autowired
     private SalesOrderImportService service;
@@ -537,8 +542,8 @@ class SalesOrderImportServiceTest extends AbstractIntegrationTest {
 
     @Test
     void importFromExcel_collectsEveryErrorOfEveryRowInsteadOfFailingFast() {
-        Object[] rowMissingYcsxAndCustomerName = new Object[] {
-            null, 1, 1000100014L, 1, 92000013L, null, 85000001L, "Cửa lỗi", "CA-A48I", "#05",
+        Object[] rowMissingYcsxAndDoorName = new Object[] {
+            null, 1, 1000100014L, 1, 92000013L, "Khách hàng", 85000001L, null, "CA-A48I", "#05",
             LocalDate.of(2026, 9, 28), 2.5, 3.5
         };
         Object[] rowWithInvalidDate = new Object[] {
@@ -556,7 +561,7 @@ class SalesOrderImportServiceTest extends AbstractIntegrationTest {
             2.5,
             3.5
         };
-        MultipartFile file = excel(HEADER, rowMissingYcsxAndCustomerName, rowWithInvalidDate);
+        MultipartFile file = excel(HEADER, rowMissingYcsxAndDoorName, rowWithInvalidDate);
 
         List<ImportRowError> errors = errorsOf(file);
 
@@ -629,23 +634,9 @@ class SalesOrderImportServiceTest extends AbstractIntegrationTest {
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 Files.readAllBytes(REAL_DATASET));
 
-        // Dữ liệu SAP thật hiện có một số dòng cửa (material_group bắt đầu bằng "CA-") thiếu
-        // customer_name — lỗi dữ liệu nguồn có thật tại thời điểm viết test này, không phải lỗi
-        // hệ thống. Theo đúng NFR "toàn bộ lượt nhập bị hủy khi có dòng lỗi", file bị từ chối
-        // trọn vẹn trong trường hợp đó. Test xác nhận MỌI lỗi phát sinh đều thuộc đúng loại đã
-        // biết (customer_name) — nếu có loại lỗi khác lọt qua, coi là lỗi logic parse thật.
-        SalesOrderImportResult[] resultHolder = new SalesOrderImportResult[1];
-        ImportValidationException exception = catchThrowableOfType(
-                ImportValidationException.class, () -> resultHolder[0] = service.importFromExcel(file));
-
-        if (exception != null) {
-            assertThat(exception.getErrors())
-                    .isNotEmpty()
-                    .allSatisfy(error -> assertThat(error.message()).contains("customer_name"));
-            return;
-        }
-
-        SalesOrderImportResult result = resultHolder[0];
+        // Dòng cửa thiếu customer_name (có thật trong dữ liệu SAP) nay lấy mã khách hàng làm tên nên
+        // không còn làm hủy cả file.
+        SalesOrderImportResult result = service.importFromExcel(file);
         assertThat(result.totalRowsImported()).isPositive();
         assertThat(salesOrderRepository.findAll())
                 .hasSize(result.totalRowsImported())
@@ -654,5 +645,56 @@ class SalesOrderImportServiceTest extends AbstractIntegrationTest {
                     assertThat(order.getChieuRongDh()).isPositive();
                     assertThat(order.getReqdDeliveryDate()).isNotNull();
                 });
+    }
+
+    /** Thêm cột nhà máy vào cuối một dòng (tiêu đề hoặc dữ liệu). */
+    private static Object[] withPlant(Object[] row, Object plant) {
+        Object[] out = Arrays.copyOf(row, row.length + 1);
+        out[row.length] = plant;
+        return out;
+    }
+
+    @Test
+    void importFromExcel_skipsRowsOfOtherPlants() {
+        SalesOrderImportResult result = service.importFromExcel(excel(
+                withPlant(HEADER, "plant"),
+                withPlant(doorRow("HY10030", 1, 1000100030L, 1, 92000030L), 1111),
+                withPlant(doorRow("HY10031", 1, 1000100031L, 1, 92000031L), "1101"),
+                withPlant(doorRow("HY10032", 1, 1000100032L, 1, 92000032L), null)));
+
+        assertThat(result.totalRowsImported()).isEqualTo(2);
+        assertThat(result.skippedRows()).singleElement().satisfies(skip -> {
+            assertThat(skip.reason()).contains("nhà máy khác");
+            assertThat(skip.count()).isEqualTo(1);
+        });
+        assertThat(salesOrderRepository.findByYcsxAndItem("HY10031", 1)).isEmpty();
+        assertThat(salesOrderRepository.findByYcsxAndItem("HY10032", 1)).isPresent();
+    }
+
+    @Test
+    void importFromExcel_usesCustomerCodeAsNameWhenNameIsBlank() {
+        Object[] row = doorRow("HY10033", 1, 1000100033L, 1, 92000033L);
+        row[5] = "  ";
+
+        SalesOrderImportResult result = service.importFromExcel(excel(HEADER, row));
+
+        assertThat(result.totalRowsImported()).isEqualTo(1);
+        assertThat(customerRepository.findByCustomer(92000033L).orElseThrow().getCustomerName())
+                .isEqualTo("92000033");
+    }
+
+    @Test
+    void importFromExcel_importsTheRawMultiPlantSalesOrderFile() throws IOException {
+        Assumptions.assumeTrue(Files.exists(RAW_MULTI_PLANT_DATASET), "Không có file đơn hàng nhiều nhà máy trên máy này");
+
+        SalesOrderImportResult result = service.importFromExcel(new MockMultipartFile(
+                "file",
+                RAW_MULTI_PLANT_DATASET.getFileName().toString(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                Files.readAllBytes(RAW_MULTI_PLANT_DATASET)));
+
+        assertThat(result.totalRowsImported()).isPositive();
+        assertThat(result.skippedRows()).singleElement().satisfies(skip -> assertThat(skip.count())
+                .isPositive());
     }
 }

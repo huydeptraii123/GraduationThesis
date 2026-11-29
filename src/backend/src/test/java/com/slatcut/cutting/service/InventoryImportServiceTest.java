@@ -10,6 +10,7 @@ import com.slatcut.cutting.domain.InventoryBatch;
 import com.slatcut.cutting.domain.SlatGroup;
 import com.slatcut.cutting.domain.SlatMaterial;
 import com.slatcut.cutting.dto.ImportRowError;
+import com.slatcut.cutting.dto.ImportSkippedRows;
 import com.slatcut.cutting.dto.InventoryImportResult;
 import com.slatcut.cutting.repository.InventoryBatchRepository;
 import com.slatcut.cutting.repository.SlatMaterialRepository;
@@ -19,6 +20,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
@@ -35,9 +37,16 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
     private static final Object[] HEADER = {"material", "material_description", "batch", "unrestricted"};
 
     private static final Path REAL_DATASET = Path.of("..", "..", "dataset", "v_mchb_batch_stock.xlsx");
+    private static final Path REAL_BOM_DATASET = Path.of("..", "..", "dataset", "v_door_slats_norm.xlsx");
+
+    /** Bản xuất thô (17/11): mọi nhà máy, mọi vật tư, kể cả lô không có độ dài. */
+    private static final Path RAW_DIR = Path.of("..", "..", "dataset", "new data 17-11");
 
     @Autowired
     private InventoryImportService service;
+
+    @Autowired
+    private BomImportService bomImportService;
 
     @Autowired
     private SlatMaterialRepository slatMaterialRepository;
@@ -85,6 +94,11 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
         return slatMaterialRepository.save(entity);
     }
 
+    /** Mã thanh nan đã có trong danh mục — tồn kho chỉ nhận mã đã có (danh mục do định mức tạo). */
+    private SlatMaterial known(long code) {
+        return persistMaterial(code, "Nan " + code, SlatGroup.MAIN_SLAT);
+    }
+
     private InventoryBatch persistBatch(SlatMaterial material, int lengthMm, int count) {
         InventoryBatch entity = new InventoryBatch();
         entity.setSlatMaterial(material);
@@ -101,17 +115,22 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void importFromExcel_createsMissingMaterialWithOtherGroupAndDerivesStickCount() {
-        InventoryImportResult result =
-                service.importFromExcel(excel(HEADER, new Object[] {74000001L, "Nan nhập mới", 2500, 15}));
+    void importFromExcel_skipsMaterialsNotInTheCatalogInsteadOfCreatingThem() {
+        SlatMaterial material = known(74000001L);
+
+        // Dòng vật tư không phải thanh nan trong file thô thường thiếu cả tên — vẫn chỉ bị bỏ qua, không lỗi.
+        InventoryImportResult result = service.importFromExcel(excel(
+                HEADER,
+                new Object[] {74000001L, "Nan có trong danh mục", 2500, 15},
+                new Object[] {74000025L, null, 2500, 15}));
 
         assertThat(result.totalRowsImported()).isEqualTo(1);
         assertThat(result.zeroedOutCount()).isZero();
-        SlatMaterial created = slatMaterialRepository.findBySlatMaterial(74000001L).orElseThrow();
-        assertThat(created.getSlatMaterialName()).isEqualTo("Nan nhập mới");
-        assertThat(created.getSlatGroup()).isEqualTo(SlatGroup.OTHER);
+        assertThat(result.skippedRows())
+                .containsExactly(new ImportSkippedRows(InventoryImportService.SKIP_NOT_SLAT, 1));
+        assertThat(slatMaterialRepository.findBySlatMaterial(74000025L)).isEmpty();
         assertThat(inventoryBatchRepository
-                        .findBySlatMaterial_IdAndDoDaiThanhMm(created.getId(), 2500)
+                        .findBySlatMaterial_IdAndDoDaiThanhMm(material.getId(), 2500)
                         .orElseThrow()
                         .getSoThanh())
                 .isEqualTo(6);
@@ -182,6 +201,8 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
 
     @Test
     void importFromExcel_skipsBlankRowsWithoutCountingThem() {
+        known(74000007L);
+        known(74000008L);
         InventoryImportResult result = service.importFromExcel(excel(
                 HEADER,
                 new Object[] {74000007L, "Nan dòng 2", 2500, 15},
@@ -193,6 +214,7 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
 
     @Test
     void importFromExcel_acceptsHeaderWithPaddingAndExtraColumnsInAnyOrder() {
+        known(74000009L);
         InventoryImportResult result = service.importFromExcel(excel(
                 new Object[] {"unrestricted", "ghi_chu", " material ", "batch", "material_description"},
                 new Object[] {15, "cột thừa bị bỏ qua", 74000009L, 2500, "Nan đảo cột"}));
@@ -203,6 +225,7 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
 
     @Test
     void importFromExcel_acceptsZeroQuantityAsValidRow() {
+        known(74000010L);
         InventoryImportResult result =
                 service.importFromExcel(excel(HEADER, new Object[] {74000010L, "Nan tồn 0", 2500, 0}));
 
@@ -248,6 +271,7 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
 
     @Test
     void importFromExcel_reportsErrorsUsingRealExcelRowNumbers() {
+        known(74000012L);
         MultipartFile file = excel(
                 HEADER,
                 new Object[] {74000012L, "Nan hợp lệ", 2500, 15},
@@ -269,6 +293,7 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
 
     @Test
     void importFromExcel_rejectsBlankMaterialDescription() {
+        known(74000013L);
         MultipartFile file = excel(HEADER, new Object[] {74000013L, "   ", 2500, 15});
 
         assertThat(errorsOf(file)).singleElement().satisfies(error -> assertThat(error.message())
@@ -276,18 +301,25 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void importFromExcel_rejectsNonPositiveOrFractionalLength() {
-        assertThat(errorsOf(excel(HEADER, new Object[] {74000014L, "Nan dài 0", 0, 15})))
-                .singleElement()
-                .satisfies(error -> assertThat(error.message()).contains("số nguyên dương"));
+    void importFromExcel_skipsRowsWithoutAValidLength() {
+        known(74000014L);
 
-        assertThat(errorsOf(excel(HEADER, new Object[] {74000015L, "Nan dài lẻ", 2500.5, 15})))
-                .singleElement()
-                .satisfies(error -> assertThat(error.message()).contains("số nguyên dương"));
+        // Lô không mang độ dài (batch "0000" ở kho vật tư rời), độ dài lẻ hoặc không phải số: không cắt được.
+        InventoryImportResult result = service.importFromExcel(excel(
+                HEADER,
+                new Object[] {74000014L, "Nan dài 0", "0000", 15},
+                new Object[] {74000014L, "Nan dài lẻ", 2500.5, 15},
+                new Object[] {74000014L, "Nan dài chữ", "ABC", 15},
+                new Object[] {74000014L, "Nan hợp lệ", 2500, 15}));
+
+        assertThat(result.totalRowsImported()).isEqualTo(1);
+        assertThat(result.skippedRows())
+                .containsExactly(new ImportSkippedRows(InventoryImportService.SKIP_NO_LENGTH, 3));
     }
 
     @Test
     void importFromExcel_rejectsNegativeTotalMeters() {
+        known(74000016L);
         MultipartFile file = excel(HEADER, new Object[] {74000016L, "Nan tồn âm", 2500, -15});
 
         assertThat(errorsOf(file)).singleElement().satisfies(error -> assertThat(error.message())
@@ -295,15 +327,24 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void importFromExcel_rejectsTotalMetersNotDivisibleByLength() {
-        MultipartFile file = excel(HEADER, new Object[] {74000017L, "Nan lệch số", 2500, 16});
+    void importFromExcel_skipsRowsWhoseTotalIsNotDivisibleByLength() {
+        SlatMaterial material = known(74000017L);
 
-        assertThat(errorsOf(file)).singleElement().satisfies(error -> assertThat(error.message())
-                .contains("không chia hết"));
+        InventoryImportResult result = service.importFromExcel(excel(
+                HEADER,
+                new Object[] {74000017L, "Nan lệch số", 2500, 16},
+                new Object[] {74000017L, "Nan đúng số", 3000, 15}));
+
+        assertThat(result.totalRowsImported()).isEqualTo(1);
+        assertThat(result.skippedRows())
+                .containsExactly(new ImportSkippedRows(InventoryImportService.SKIP_NOT_DIVISIBLE, 1));
+        assertThat(inventoryBatchRepository.findBySlatMaterial_IdAndDoDaiThanhMm(material.getId(), 2500))
+                .isEmpty();
     }
 
     @Test
     void importFromExcel_toleratesRoundingNoiseBelowThreshold() {
+        known(74000018L);
         InventoryImportResult result =
                 service.importFromExcel(excel(HEADER, new Object[] {74000018L, "Nan lệch rất nhỏ", 2500, 15.00001}));
 
@@ -318,6 +359,7 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
 
     @Test
     void importFromExcel_sumsQuantitiesOfDuplicateMaterialAndLengthWithinSameFile() {
+        known(74000019L);
         InventoryImportResult result = service.importFromExcel(excel(
                 HEADER,
                 new Object[] {74000019L, "Nan trùng", 2500, 15},
@@ -335,6 +377,7 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
 
     @Test
     void importFromExcel_sumsThreeOrMoreDuplicateRowsAtOnce() {
+        known(74000023L);
         InventoryImportResult result = service.importFromExcel(excel(
                 HEADER,
                 new Object[] {74000023L, "Nan trùng ba dòng", 2500, 10},
@@ -352,24 +395,32 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void importFromExcel_stillValidatesEachRowWithinADuplicateGroup() {
-        MultipartFile file = excel(
-                HEADER,
-                new Object[] {74000024L, "Nan trùng nhưng lỗi", 2500, 15},
-                new Object[] {74000024L, "Nan trùng nhưng lỗi", 2500, 16});
+    void importFromExcel_skipsOnlyTheIndivisibleRowOfADuplicateGroup() {
+        SlatMaterial material = known(74000024L);
 
-        assertThat(errorsOf(file)).singleElement().satisfies(error -> {
-            assertThat(error.rowNumber()).isEqualTo(3);
-            assertThat(error.message()).contains("không chia hết");
-        });
+        InventoryImportResult result = service.importFromExcel(excel(
+                HEADER,
+                new Object[] {74000024L, "Nan trùng", 2500, 15},
+                new Object[] {74000024L, "Nan trùng", 2500, 16}));
+
+        assertThat(result.totalRowsImported()).isEqualTo(1);
+        assertThat(result.mergedRowCount()).isZero();
+        assertThat(result.skippedRows())
+                .containsExactly(new ImportSkippedRows(InventoryImportService.SKIP_NOT_DIVISIBLE, 1));
+        assertThat(inventoryBatchRepository
+                        .findBySlatMaterial_IdAndDoDaiThanhMm(material.getId(), 2500)
+                        .orElseThrow()
+                        .getSoThanh())
+                .isEqualTo(6);
     }
 
     @Test
     void importFromExcel_collectsEveryErrorOfEveryRowInsteadOfFailingFast() {
+        known(74000020L);
         MultipartFile file = excel(
                 HEADER,
                 new Object[] {null, null, 2500, 15},
-                new Object[] {74000020L, "Nan lỗi độ dài", -1, 15});
+                new Object[] {74000020L, "Nan tồn âm", 2500, -15});
 
         List<ImportRowError> errors = errorsOf(file);
 
@@ -382,29 +433,26 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
     void importFromExcel_writesNothingWhenAnyRowIsInvalid() {
         SlatMaterial material = persistMaterial(74000021L, "Nan không được đụng", SlatGroup.MAIN_SLAT);
         InventoryBatch batch = persistBatch(material, 2500, 4);
+        known(74000022L);
         MultipartFile file = excel(
                 HEADER,
                 new Object[] {74000021L, "Nan không được đụng", 2500, 25},
-                new Object[] {74000022L, "Nan lỗi", 2500, 16});
+                new Object[] {74000022L, "Nan lỗi", 2500, -16});
 
         assertThatThrownBy(() -> service.importFromExcel(file)).isInstanceOf(ImportValidationException.class);
 
         assertThat(inventoryBatchRepository.findById(batch.getId()).orElseThrow().getSoThanh())
                 .isEqualTo(4);
-        assertThat(slatMaterialRepository.findBySlatMaterial(74000022L)).isEmpty();
     }
 
     @Test
     void importFromExcel_importsTheRealInventoryFileConsistently() throws IOException {
         Assumptions.assumeTrue(Files.exists(REAL_DATASET), "Không có file tồn kho thật trên máy này");
+        Assumptions.assumeTrue(Files.exists(REAL_BOM_DATASET), "Không có file định mức thật trên máy này");
 
-        MultipartFile file = new MockMultipartFile(
-                "file",
-                REAL_DATASET.getFileName().toString(),
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                Files.readAllBytes(REAL_DATASET));
-
-        InventoryImportResult result = service.importFromExcel(file);
+        // Đúng thứ tự vận hành: định mức tạo danh mục thanh nan, tồn kho chỉ nhận mã đã có trong đó.
+        bomImportService.importFromExcel(upload(REAL_BOM_DATASET));
+        InventoryImportResult result = service.importFromExcel(upload(REAL_DATASET));
 
         assertThat(result.totalRowsImported()).isPositive();
         assertThat(inventoryBatchRepository.findAll())
@@ -413,5 +461,89 @@ class InventoryImportServiceTest extends AbstractIntegrationTest {
                     assertThat(batch.getDoDaiThanhMm()).isPositive();
                     assertThat(batch.getSoThanh()).isNotNegative();
                 });
+    }
+
+    private static MultipartFile upload(Path path) throws IOException {
+        return new MockMultipartFile(
+                "file",
+                path.getFileName().toString(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                Files.readAllBytes(path));
+    }
+
+    /** Thêm một cột vào cuối một dòng (tiêu đề hoặc dữ liệu). */
+    private static Object[] with(Object[] row, Object value) {
+        Object[] out = Arrays.copyOf(row, row.length + 1);
+        out[row.length] = value;
+        return out;
+    }
+
+    @Test
+    void importFromExcel_skipsRowsOfOtherPlants() {
+        SlatMaterial material = known(74000026L);
+
+        InventoryImportResult result = service.importFromExcel(excel(
+                with(HEADER, "plant"),
+                with(new Object[] {74000026L, "Nan nhà máy này", 2500, 15}, 1111),
+                with(new Object[] {74000026L, "Nan nhà máy khác", 2500, 20}, "1801")));
+
+        assertThat(result.totalRowsImported()).isEqualTo(1);
+        assertThat(result.skippedRows()).singleElement().satisfies(skip -> {
+            assertThat(skip.reason()).contains("nhà máy khác");
+            assertThat(skip.count()).isEqualTo(1);
+        });
+        assertThat(inventoryBatchRepository
+                        .findBySlatMaterial_IdAndDoDaiThanhMm(material.getId(), 2500)
+                        .orElseThrow()
+                        .getSoThanh())
+                .isEqualTo(6);
+    }
+
+    @Test
+    void importFromExcel_skipsRowsWhoseUnitIsNotMetre() {
+        known(74000027L);
+
+        InventoryImportResult result = service.importFromExcel(excel(
+                with(HEADER, "base_unit"),
+                with(new Object[] {74000027L, "Nan tính bằng mét", 2500, 15}, "M"),
+                with(new Object[] {74000027L, "Vật tư tính bằng kg", 3000, 15}, "KG")));
+
+        assertThat(result.totalRowsImported()).isEqualTo(1);
+        assertThat(result.skippedRows())
+                .containsExactly(new ImportSkippedRows(InventoryImportService.SKIP_NOT_METRE, 1));
+    }
+
+    @Test
+    void importFromExcel_rejectsAFileWhoseEveryRowIsSkippedAndKeepsTheStock() {
+        // Nhập tồn kho khi danh mục chưa có mã nào trong file (chưa nhập định mức): đi tiếp sẽ đưa
+        // toàn bộ tồn kho về 0, nên lượt nhập phải dừng và nói rõ cách khắc phục.
+        SlatMaterial material = known(74000028L);
+        InventoryBatch batch = persistBatch(material, 2500, 4);
+
+        assertThat(errorsOf(excel(HEADER, new Object[] {74000029L, "Nan chưa có định mức", 2500, 15})))
+                .singleElement()
+                .satisfies(error -> assertThat(error.message()).contains("nhập định mức trước"));
+        assertThat(inventoryBatchRepository.findById(batch.getId()).orElseThrow().getSoThanh())
+                .isEqualTo(4);
+    }
+
+    @Test
+    void importFromExcel_importsTheRawMultiPlantInventoryFile() throws IOException {
+        Path bom = RAW_DIR.resolve("v_door_slats_norm.xlsx");
+        Path stock = RAW_DIR.resolve("v_mchb_batch_stock.xlsx");
+        Assumptions.assumeTrue(Files.exists(bom) && Files.exists(stock), "Không có file nhiều nhà máy trên máy này");
+
+        bomImportService.importFromExcel(upload(bom));
+        InventoryImportResult result = service.importFromExcel(upload(stock));
+
+        assertThat(result.totalRowsImported()).isPositive();
+        assertThat(result.skippedRows())
+                .extracting(ImportSkippedRows::reason)
+                .contains(InventoryImportService.SKIP_NOT_SLAT, InventoryImportService.SKIP_NO_LENGTH)
+                .anySatisfy(reason -> assertThat(reason).contains("nhà máy khác"));
+        assertThat(inventoryBatchRepository.findAll()).allSatisfy(batch -> {
+            assertThat(batch.getDoDaiThanhMm()).isPositive();
+            assertThat(batch.getSoThanh()).isNotNegative();
+        });
     }
 }

@@ -198,7 +198,9 @@ public class ImportTemplateService {
                 "Bộ cửa bị chặn (không tính phương án cắt) khi: mẫu cửa không có dòng nào ngoài nhóm Khác; hoặc có "
                         + "dòng Ray thiếu height_offset_m; hoặc có Nan chính nhưng không dòng nào đủ cả "
                         + "slat_count_slope lẫn slat_count_intercept.",
-                "Dòng Nan chính thiếu hệ số, đứng cạnh một dòng Nan chính đủ hệ số, được bỏ riêng khi tính.");
+                "Dòng Nan chính thiếu hệ số, đứng cạnh một dòng Nan chính đủ hệ số, được bỏ riêng khi tính.",
+                "File xuất từ SAP có cột plant (nhà máy) thì chỉ dòng của nhà máy hệ thống đang lập kế hoạch được "
+                        + "nhập; dòng của nhà máy khác được bỏ qua và liệt kê trong kết quả nhập.");
         return new Template("định mức vật tư (BOM)", columns, examples, List.of(), rules);
     }
 
@@ -209,7 +211,8 @@ public class ImportTemplateService {
                 new Column("material_description", Presence.REQUIRED, Kind.TEXT, "Tên thanh nan."),
                 new Column("batch", Presence.REQUIRED, Kind.CODE, "Độ dài một thanh (milimet, số nguyên)."),
                 new Column("unrestricted", Presence.REQUIRED, Kind.DECIMAL_NON_NEGATIVE,
-                        "Tổng mét tồn của lô = số thanh × độ dài một thanh (mét). Phải chia hết cho độ dài."));
+                        "Tổng mét tồn của lô = số thanh × độ dài một thanh (mét). Dòng không chia hết cho độ dài "
+                                + "bị bỏ qua."));
         List<Map<String, Object>> examples = List.of(
                 row("material", 99100001L, "material_description", "Nan chính mẫu (ví dụ)", "batch", 4800L,
                         "unrestricted", new BigDecimal("480")),
@@ -219,10 +222,13 @@ public class ImportTemplateService {
                 "MỖI LẦN NHẬP LÀ ẢNH CHỤP TOÀN BỘ TỒN KHO: tổ hợp (mã thanh nan, độ dài) đã có trên hệ thống mà "
                         + "không có trong file sẽ bị đưa về 0 thanh. File phải chứa đủ mọi lô đang tồn.");
         List<String> rules = List.of(
-                "Mỗi dòng là một lô (mã thanh nan, độ dài); không trùng tổ hợp này trong cùng file. Ví dụ: 100 "
-                        + "thanh dài 4800mm thì batch = 4800, unrestricted = 480.",
-                "Mã thanh nan chưa có trên hệ thống được tạo mới ở nhóm Khác — nên nhập định mức trước để thanh nan "
-                        + "có đúng nhóm.");
+                "Mỗi dòng là một lô (mã thanh nan, độ dài); nhiều dòng cùng tổ hợp trong một file (cùng mã ở "
+                        + "nhiều kho) được cộng dồn. Ví dụ: 100 thanh dài 4800mm thì batch = 4800, unrestricted = 480.",
+                "Chỉ nhận mã thanh nan đã có trong định mức, nên phải nhập định mức trước. Dòng của mã khác, đơn "
+                        + "vị không phải mét (khi file có cột base_unit) hoặc không có độ dài lô hợp lệ được bỏ qua "
+                        + "và liệt kê trong kết quả nhập.",
+                "File xuất từ SAP có cột plant (nhà máy) thì chỉ dòng của nhà máy hệ thống đang lập kế hoạch được "
+                        + "nhập; dòng của nhà máy khác được bỏ qua và liệt kê trong kết quả nhập.");
         return new Template("tồn kho thanh nan", columns, examples, warnings, rules);
     }
 
@@ -238,7 +244,8 @@ public class ImportTemplateService {
                 new Column(SalesOrderImportService.OPTIONAL_PRODUCTION_ORDER_COLUMN, Presence.OPTIONAL, Kind.CODE,
                         "Lệnh sản xuất — chỉ để in trên báo cáo. Có thể bỏ cả cột."),
                 new Column("customer", Presence.REQUIRED, Kind.CODE, "Mã khách hàng."),
-                new Column("customer_name", Presence.REQUIRED, Kind.TEXT, "Tên khách hàng."),
+                new Column("customer_name", Presence.REQUIRED, Kind.TEXT,
+                        "Tên khách hàng. Ô để trống thì lấy mã khách hàng làm tên."),
                 new Column("material", Presence.REQUIRED, Kind.CODE,
                         "Mã mẫu cửa — cùng với z_mau_sac phải khớp một mẫu cửa đã có định mức."),
                 new Column("item_description", Presence.REQUIRED, Kind.TEXT, "Tên mẫu cửa."),
@@ -264,7 +271,9 @@ public class ImportTemplateService {
                 "Dòng có material_group không bắt đầu bằng \"" + prefix + "\" (vd bộ tời, motor) được bỏ qua, "
                         + "không tính là lỗi.",
                 "Đơn có cặp (material, z_mau_sac) chưa có định mức đầy đủ vẫn nhập được nhưng hiện trạng thái "
-                        + "\"Đang bị chặn\" và không được tính phương án cắt.");
+                        + "\"Đang bị chặn\" và không được tính phương án cắt.",
+                "File xuất từ SAP có cột plant (nhà máy) thì chỉ dòng của nhà máy hệ thống đang lập kế hoạch được "
+                        + "nhập; dòng của nhà máy khác được bỏ qua và liệt kê trong kết quả nhập.");
         return new Template("đơn hàng", columns, List.of(first, second), List.of(), rules);
     }
 

@@ -6,6 +6,7 @@ import com.slatcut.cutting.domain.DoorProduct;
 import com.slatcut.cutting.domain.SalesOrder;
 import com.slatcut.cutting.dto.ApprovedOrderConflict;
 import com.slatcut.cutting.dto.ImportRowError;
+import com.slatcut.cutting.dto.ImportSkippedRows;
 import com.slatcut.cutting.dto.SalesOrderImportResult;
 import com.slatcut.cutting.repository.CustomerRepository;
 import com.slatcut.cutting.repository.DoorProductRepository;
@@ -18,6 +19,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -64,14 +66,17 @@ public class SalesOrderImportService {
     private final SalesOrderRepository salesOrderRepository;
     private final CustomerRepository customerRepository;
     private final DoorProductRepository doorProductRepository;
+    private final ImportPlantFilter plantFilter;
 
     public SalesOrderImportService(
             SalesOrderRepository salesOrderRepository,
             CustomerRepository customerRepository,
-            DoorProductRepository doorProductRepository) {
+            DoorProductRepository doorProductRepository,
+            ImportPlantFilter plantFilter) {
         this.salesOrderRepository = salesOrderRepository;
         this.customerRepository = customerRepository;
         this.doorProductRepository = doorProductRepository;
+        this.plantFilter = plantFilter;
     }
 
     @Transactional
@@ -87,7 +92,11 @@ public class SalesOrderImportService {
             upsertSalesOrder(row, customer, doorProduct).ifPresent(conflicts::add);
         }
 
-        return new SalesOrderImportResult(outcome.rows().size(), outcome.skippedNonDoorRows(), conflicts);
+        return new SalesOrderImportResult(
+                outcome.rows().size(),
+                outcome.skippedNonDoorRows(),
+                conflicts,
+                ImportSkippedRows.from(outcome.skipped()));
     }
 
     private ParseOutcome parseAndValidate(MultipartFile file) {
@@ -102,10 +111,18 @@ public class SalesOrderImportService {
             Set<YcsxItemKey> seenYcsxItemKeys = new HashSet<>();
             Set<SalesDocItemKey> seenSalesDocItemKeys = new HashSet<>();
             int skippedNonDoorRows = 0;
+            Map<String, Integer> skipped = new LinkedHashMap<>();
+            Integer plantCol = plantFilter.plantColumn(col);
 
             for (int r = 1; r <= sheet.getLastRowNum(); r++) {
                 Row row = sheet.getRow(r);
                 if (row == null || isBlankRow(row)) {
+                    continue;
+                }
+
+                // Đơn của nhà máy khác cắt từ kho của nhà máy đó, không thuộc kế hoạch cắt ở đây.
+                if (plantCol != null && plantFilter.isOtherPlant(readString(row, plantCol, evaluator))) {
+                    skipped.merge(plantFilter.otherPlantReason(), 1, Integer::sum);
                     continue;
                 }
 
@@ -126,7 +143,7 @@ public class SalesOrderImportService {
             if (!errors.isEmpty()) {
                 throw new ImportValidationException(errors);
             }
-            return new ParseOutcome(rows, skippedNonDoorRows);
+            return new ParseOutcome(rows, skippedNonDoorRows, skipped);
         } catch (ImportValidationException e) {
             throw e;
         } catch (IOException | RuntimeException e) {
@@ -197,9 +214,11 @@ public class SalesOrderImportService {
             customer = customerRaw.longValue();
         }
 
+        // Tên khách hàng chỉ để hiển thị: SAP đôi khi xuất trống tên dù vẫn có mã, khi đó lấy mã làm tên
+        // thay vì loại cả bộ cửa (mã khách hàng mới là khóa nhận diện).
         String customerName = readString(row, col.get("customer_name"), evaluator);
-        if (customerName == null || customerName.isBlank()) {
-            rowErrors.add("Thiếu tên khách hàng (customer_name)");
+        if ((customerName == null || customerName.isBlank()) && customer != null) {
+            customerName = String.valueOf(customer);
         }
 
         Double materialRaw = readNumeric(row, col.get("material"), evaluator);
@@ -537,7 +556,7 @@ public class SalesOrderImportService {
         }
     }
 
-    private record ParseOutcome(List<ParsedRow> rows, int skippedNonDoorRows) {}
+    private record ParseOutcome(List<ParsedRow> rows, int skippedNonDoorRows, Map<String, Integer> skipped) {}
 
     private record ParsedRow(
             String ycsx,
