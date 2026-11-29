@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { extractErrorMessage, extractImportRowErrors, type ImportRowError } from '../../api/apiError'
 import { localPagination } from '../../api/pagination'
 import { DownloadTemplateButton } from '../../components/DownloadTemplateButton'
+import { ImportSkippedRowsNotice } from '../../components/ImportSkippedRowsNotice'
 import { clearLastSimulation } from '../dashboard/simulationStore'
 import { downloadBomImportTemplate, importBomExcel } from './bomApi'
 import type { BomImportResult } from './types'
@@ -130,6 +131,7 @@ export function ImportBomModal({ open, onClose, onImported }: Props) {
           description={`Đã ghi nhận ${result.totalRowsImported.toLocaleString('vi-VN')} dòng định mức.`}
         />
       )}
+      {result && <ImportSkippedRowsNotice skippedRows={result.skippedRows} />}
 
       {errorText && <Alert style={{ marginTop: 16 }} type="error" showIcon title={errorText} />}
 

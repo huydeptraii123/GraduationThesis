@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { extractErrorMessage, extractImportRowErrors, type ImportRowError } from '../../api/apiError'
 import { localPagination } from '../../api/pagination'
 import { DownloadTemplateButton } from '../../components/DownloadTemplateButton'
+import { ImportSkippedRowsNotice } from '../../components/ImportSkippedRowsNotice'
 import { clearLastSimulation } from '../dashboard/simulationStore'
 import { downloadInventoryImportTemplate, importInventoryExcel } from './inventoryApi'
 import type { InventoryImportResult } from './types'
@@ -130,6 +131,7 @@ export function ImportInventoryModal({ open, onClose, onImported }: Props) {
           description={`Đã ghi nhận ${result.totalRowsImported.toLocaleString('vi-VN')} dòng (trong đó ${result.mergedRowCount.toLocaleString('vi-VN')} dòng trùng mã + độ dài với dòng khác đã được cộng dồn); ${result.zeroedOutCount.toLocaleString('vi-VN')} tổ hợp không còn trong file đã được đưa về 0 thanh.`}
         />
       )}
+      {result && <ImportSkippedRowsNotice skippedRows={result.skippedRows} />}
 
       {errorText && <Alert style={{ marginTop: 16 }} type="error" showIcon title={errorText} />}
 

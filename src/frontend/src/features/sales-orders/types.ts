@@ -1,3 +1,4 @@
+import type { ImportSkippedRows } from '../../components/ImportSkippedRowsNotice'
 /** Phản chiếu các DTO tương ứng ở backend (package com.slatcut.cutting.dto). */
 
 // DoorProduct là khái niệm dùng chung với màn BOM, không khai báo lại ở đây.
@@ -58,4 +59,6 @@ export interface SalesOrderImportResult {
   totalRowsImported: number
   skippedNonDoorRows: number
   approvedOrderConflicts: ApprovedOrderConflict[]
+  /** Dòng bị bỏ qua theo lý do, ngoài dòng không phải cửa (dòng của nhà máy khác). */
+  skippedRows: ImportSkippedRows[]
 }

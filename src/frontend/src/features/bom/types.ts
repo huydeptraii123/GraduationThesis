@@ -1,3 +1,4 @@
+import type { ImportSkippedRows } from '../../components/ImportSkippedRowsNotice'
 /** Phản chiếu các DTO tương ứng ở backend (package com.slatcut.cutting.dto). */
 
 // SlatMaterial là khái niệm dùng chung với màn tồn kho, không khai báo lại ở đây.
@@ -49,4 +50,6 @@ export interface BomItemRequest {
 
 export interface BomImportResult {
   totalRowsImported: number
+  /** Dòng bị bỏ qua theo lý do (dòng của nhà máy khác). */
+  skippedRows: ImportSkippedRows[]
 }

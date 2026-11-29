@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { extractErrorMessage, extractImportRowErrors, type ImportRowError } from '../../api/apiError'
 import { localPagination } from '../../api/pagination'
 import { DownloadTemplateButton } from '../../components/DownloadTemplateButton'
+import { ImportSkippedRowsNotice } from '../../components/ImportSkippedRowsNotice'
 import { clearLastSimulation } from '../dashboard/simulationStore'
 import { downloadSalesOrderImportTemplate, importSalesOrdersExcel } from './salesOrdersApi'
 import type { SalesOrderImportResult } from './types'
@@ -130,6 +131,7 @@ export function ImportSalesOrdersModal({ open, onClose, onImported }: Props) {
           description={`Đã ghi nhận ${result.totalRowsImported.toLocaleString('vi-VN')} dòng đơn hàng; bỏ qua ${result.skippedNonDoorRows.toLocaleString('vi-VN')} dòng không phải cửa.`}
         />
       )}
+      {result && <ImportSkippedRowsNotice skippedRows={result.skippedRows} />}
 
       {result && result.approvedOrderConflicts.length > 0 && (
         <>

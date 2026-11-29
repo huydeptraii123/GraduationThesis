@@ -1,3 +1,4 @@
+import type { ImportSkippedRows } from '../../components/ImportSkippedRowsNotice'
 /** Phản chiếu các DTO tương ứng ở backend (package com.slatcut.cutting.dto). */
 
 export type SlatGroup = 'MAIN_SLAT' | 'SUB_SLAT' | 'BOTTOM_BAR' | 'RAIL' | 'OTHER'
@@ -43,4 +44,6 @@ export interface InventoryImportResult {
   zeroedOutCount: number
   /** Số dòng trong file bị cộng dồn vào một tổ hợp (mã, độ dài) khác (cùng mã thanh nan có ở nhiều kho). */
   mergedRowCount: number
+  /** Dòng bị bỏ qua theo lý do (nhà máy khác, không phải thanh nan, không có độ dài lô…). */
+  skippedRows: ImportSkippedRows[]
 }
