@@ -2,13 +2,13 @@
 
 Danh mục tài liệu tham khảo của khóa luận *Giải pháp tối ưu nguyên liệu trong bài toán cắt thanh nan cửa cuốn*, kèm **chỉ dẫn cụ thể** cho từng trích dẫn: câu nào trong khóa luận dùng tài liệu, ở trang nào của tài liệu, và nguyên văn đoạn được trích.
 
-- Số `[n]` trùng với số trong mục "Tài liệu tham khảo" của khóa luận. Các trích dẫn nằm ở Chương 1 và Chương 2.
+- Số `[n]` trùng với số trong mục "Tài liệu tham khảo" của khóa luận. Các trích dẫn nằm ở Chương 1, Chương 2 và Chương 4.
 - **Trang** là số trang in trên tạp chí hoặc báo cáo, không phải số trang của tệp PDF (trừ khi ghi rõ "trang PDF").
-- Mỗi bài báo, báo cáo, bằng sáng chế và tiêu chuẩn có **tệp PDF gốc trong thư mục này, phần được trích đã tô vàng**.
-- Trang web chính thức ([7] và [15]–[27]): link trỏ đúng trang chứa nội dung được trích.
+- Mỗi bài báo, báo cáo, bằng sáng chế, tiêu chuẩn và tài liệu kỹ thuật của nhà sản xuất có **tệp PDF gốc trong thư mục này, phần được trích đã tô vàng**.
+- Trang web chính thức ([7]): link trỏ đúng trang chứa nội dung được trích.
 - Bản BibTeX: [`references.bib`](references.bib). DOI và thông tin xuất bản của các bài báo đã đối chiếu với Crossref.
 
-**Về bản PDF.** Các tệp PDF được kèm để hội đồng đối chiếu trích dẫn và chỉ phục vụ việc đánh giá khóa luận. Bản quyền thuộc tác giả và nhà xuất bản (INFORMS, Elsevier, SIAM, ACS). Bài [8] (DYNA), [3] (EJOR, giấy phép CC BY) và [12] (MDPI *Buildings*) là bài truy cập mở; [4] (UNEP) và [6] (IEA) là báo cáo phát hành miễn phí của tổ chức; [5] là bản thảo được chấp nhận lưu trên kho của Đại học Cambridge; [2] lấy từ kho của Đại học UNESP. RFC 7519 được phép sao chép nguyên văn theo giấy phép của IETF Trust.
+**Về bản PDF.** Các tệp PDF được kèm để hội đồng đối chiếu trích dẫn và chỉ phục vụ việc đánh giá khóa luận. Bản quyền thuộc tác giả và nhà xuất bản (INFORMS, Elsevier, SIAM, ACS). Bài [8] (DYNA), [3] (EJOR, giấy phép CC BY) và [12] (MDPI *Buildings*) là bài truy cập mở; [4] (UNEP) và [6] (IEA) là báo cáo phát hành miễn phí của tổ chức; [5] là bản thảo được chấp nhận lưu trên kho của Đại học Cambridge; [2] lấy từ kho của Đại học UNESP. RFC 7519 được phép sao chép nguyên văn theo giấy phép của IETF Trust. Tài liệu [15] thuộc bản quyền của Aluprof S.A. và do nhà phân phối của hãng đăng công khai; bản trong thư mục này chỉ để đối chiếu công thức.
 
 ## Mục lục
 
@@ -28,7 +28,7 @@ Danh mục tài liệu tham khảo của khóa luận *Giải pháp tối ưu ng
 | [12] | [Widjaja & Kim 2023](#12-widjaja2023) | Mục 1.1, 2.2 | [widjaja2023.pdf](widjaja2023.pdf) |
 | [13] | [Johnson và cộng sự 1974](#13-johnson1974) | Mục 2.3.2, 4.3, 5.3.3 | [johnson1974.pdf](johnson1974.pdf) |
 | [14] | [RFC 7519 — JSON Web Token](#14-rfc7519) | Mục 2.4 | [RFC7519-JSON-Web-Token.pdf](RFC7519-JSON-Web-Token.pdf) |
-| [15]–[27] | [Tài liệu kỹ thuật chính thức](#tài-liệu-kỹ-thuật-chính-thức) | Bảng 2.2, mục 2.4 | trang web |
+| [15] | [Aluprof 2017, tài liệu sản xuất cửa cuốn](#15-aluprof2017sk) | Mục 4.2 | [aluprof2017sk.pdf](aluprof2017sk.pdf) |
 
 
 
@@ -226,22 +226,15 @@ Tệp: [RFC7519-JSON-Web-Token.pdf](RFC7519-JSON-Web-Token.pdf) (chuyển nguyê
 |---|---|
 | 1 (*Abstract*) | "JSON Web Token (JWT) is a compact, URL-safe means of representing claims to be transferred between two parties." |
 
-## Tài liệu kỹ thuật chính thức
+### [15] aluprof2017sk
 
-Các trích dẫn [15]–[27] này đứng cạnh **tên công nghệ** trong Bảng 2.2 (mục 2.4). Mỗi link trỏ tới đúng trang tài liệu chính thức nói về chức năng mà hệ thống dùng. Cột "Vai trò" của Bảng 2.2 mô tả cách hệ thống của khóa luận dùng công nghệ; phần đó được chứng minh bằng mã nguồn trong [`src/`](../src). Truy cập và đối chiếu ngày 26-11-2026.
+Aluprof S.A. (2017). *Technical documentation for manufacture of external roller shutters in: SK adapting system, SK adapting system with Moskito*. Bản ngày 09-01-2017, 114 trang. <https://alurol.hr/wp-content/uploads/2022/03/4.-SK.pdf> (truy cập 04-12-2026)
+Tệp: [aluprof2017sk.pdf](aluprof2017sk.pdf) (bản gốc tải từ link trên; đã tô vàng). Số trang là số in ở chân trang, trùng số trang PDF.
 
-| [n] | Công nghệ | Trang được trích | Nguyên văn trên trang |
-|---|---|---|---|
-| [15] | Spring Boot | [Servlet Web Applications](https://docs.spring.io/spring-boot/reference/web/servlet.html) | "If you want to build servlet-based web applications, you can take advantage of Spring Boot's auto-configuration for Spring MVC or Jersey." |
-| [16] | Spring Security | [Method Security](https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html) | "In addition to modeling authorization at the request level, Spring Security also supports modeling at the method level." (ví dụ trên trang: `@PreAuthorize("hasRole('ADMIN')")`) |
-| [17] | Spring Data JPA | [Core concepts](https://docs.spring.io/spring-data/jpa/reference/repositories/core-concepts.html) | "The central interface in the Spring Data repository abstraction is `Repository`." |
-| [18] | Flyway | [Versioned migrations](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/versioned-migrations) | "Versioned migrations are applied to a target database in order exactly once." |
-| [19] | MySQL 8.0 | [InnoDB and the ACID Model](https://dev.mysql.com/doc/refman/8.0/en/mysql-acid.html) | "MySQL includes components such as the InnoDB storage engine that adhere closely to the ACID model …" |
-| [20] | Apache POI | [POI-HSSF and POI-XSSF/SXSSF](https://poi.apache.org/components/spreadsheet/) | "XSSF is the POI Project's pure Java implementation of the Excel 2007 OOXML (.xlsx) file format." |
-| [21] | React | [Build a React app from Scratch](https://react.dev/learn/build-a-react-app-from-scratch) | "Single-page apps (SPA) load a single HTML page and dynamically updates the page as the user interacts with the app." |
-| [22] | TypeScript | [TypeScript for the New Programmer](https://www.typescriptlang.org/docs/handbook/typescript-from-scratch.html) | "TypeScript checks a program for errors before execution, and does so based on the kinds of values, making it a static type checker." |
-| [23] | Ant Design | [Components Overview](https://ant.design/components/overview) | "antd provides plenty of UI components to enrich your web applications …" (trang liệt kê Table, Form) |
-| [24] | Recharts | [Recharts](https://recharts.github.io/en-US/) | "A composable charting library built on React components" |
-| [25] | Docker Compose | [Docker Compose](https://docs.docker.com/compose/) | "Docker Compose is a tool for defining and running multi-container applications." |
-| [26] | Testcontainers | [MySQL Module](https://java.testcontainers.org/modules/databases/mysql/) | "You can start a MySQL container instance from any Java application …" |
-| [27] | GitHub Actions | [Understanding GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions) | "GitHub Actions is a continuous integration and continuous delivery (CI/CD) platform that allows you to automate your build, test, and deployment pipeline." |
+**Dùng ở mục 4.2**: các công thức tính độ dài đoạn và số đoạn từ kích thước cửa của doanh nghiệp có cùng dạng với công thức của nhà sản xuất. Chiều dài nan bằng chiều rộng cửa trừ một độ trừ. Chiều dài ray bằng chiều cao cửa trừ một độ trừ. Số nan bằng chiều cao cửa trừ chiều cao thanh đáy và nửa chiều cao hộp cuốn, chia cho chiều cao một nan, tức có dạng a·H + b với b âm.
+
+| Trang | Nguyên văn |
+|---|---|
+| [30](aluprof2017sk.pdf#page=30) (mục 6.3.1) | "LENGHT<sub>GUIDE CHANNEL</sub> = HEIGHT<sub>ROLLER SHUTTER</sub> – HEIGHT<sub>END CAP</sub>" |
+| [32](aluprof2017sk.pdf#page=32) (mục 6.4.1) | "LENGTH<sub>PT 37</sub> = WIDTH<sub>ROLLER SHUTTER</sub> – 65 mm" |
+| [32](aluprof2017sk.pdf#page=32) (mục 6.4.1) | "QUANTITY<sub>PT 37</sub> = (HEIGHT<sub>ROLLER SHUTTER</sub> – HEIGHT<sub>ENDSLAT</sub> – 0.5 HEIGHT<sub>SHUTTER BOX</sub>) / 37 mm" |
